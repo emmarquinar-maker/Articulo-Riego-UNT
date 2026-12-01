@@ -1,0 +1,6742 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage{csquotes}
+\usepackage{float}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage[
+    backend=biber,
+    style=apa,
+    sorting=nyt
+]{biblatex}
+
+
+
+\addbibresource{referencias.bib}
+
+\usetikzlibrary{automata,positioning,arrows.meta}
+
+\definecolor{azulcodigo}{RGB}{25,65,120}
+\definecolor{grisfondo}{RGB}{247,247,247}
+
+\lstdefinestyle{riego}{
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{azulcodigo}\bfseries,
+    backgroundcolor=\color{grisfondo},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=2,
+    morekeywords={
+        ZONA,SENSOR,RELE,UMBRAL,MODO,SEQUIA,NORMAL,
+        SI,HUMEDAD,ENTONCES,SINO,REGAR,PROGRAMAR
+    }
+}
+
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+\title{Sistema de riego automatizado con sensores de humedad
+y un lenguaje de control para las áreas verdes
+de la Universidad Nacional de Trujillo}
+
+\author{
+\IEEEauthorblockN{Enzo Mijael Marquina Rodríguez}
+\IEEEauthorblockA{
+\textit{Escuela Profesional de}\\
+\textit{Ingeniería Informática}\\
+\textit{Universidad Nacional de Trujillo}\\
+Trujillo, Perú\\
+emmarquinar@unitru.edu.pe}
+\and
+\IEEEauthorblockN{Fabrizio Franccesco Castillo Loyola}
+\IEEEauthorblockA{
+\textit{Escuela Profesional de}\\
+\textit{Ingeniería Informática}\\
+\textit{Universidad Nacional de Trujillo}\\
+Trujillo, Perú\\
+ffcastillol@unitru.edu.pe}
+\and
+\IEEEauthorblockN{Gustavo Wui Men Lau Castillo}
+\IEEEauthorblockA{
+\textit{Escuela Profesional de}\\
+\textit{Ingeniería Informática}\\
+\textit{Universidad Nacional de Trujillo}\\
+Trujillo, Perú\\
+gwlauc@unitru.edu.pe}
+}
+
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+El presente proyecto tiene como finalidad desarrollar un
+prototipo de riego automatizado para las áreas verdes de
+la Universidad Nacional de Trujillo. El sistema utiliza
+Arduino y sensores para conocer la humedad del suelo y
+la disponibilidad de agua en el tanque. A partir de estas
+lecturas, una máquina de Moore determina cuándo activar,
+detener o bloquear el riego. Además, se desarrolló un
+lenguaje de control mediante JFlex, Java CUP y Java,
+que permite configurar las condiciones de riego y
+programar su ejecución. Se realizaron pruebas en
+diferentes condiciones de humedad y disponibilidad de
+agua, así como con instrucciones válidas e inválidas
+del lenguaje. También se comparó el riego automatizado
+con el manual, considerando el tiempo, la cantidad
+aproximada de agua utilizada y la humedad alcanzada.
+El prototipo permite regular el suministro de agua
+según las condiciones del suelo, reduciendo la
+dependencia del criterio humano.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Arduino, autómatas, lenguajes formales, riego automatizado.
+\end{IEEEkeywords}
+
+\section{Introducción}
+
+El agua es un recurso esencial para la conservación
+de la vegetación y el mantenimiento de las áreas
+verdes. Sin embargo, determinar cuándo regar y cuánta
+agua utilizar no siempre resulta sencillo, especialmente
+ante las variaciones de temperatura y las lluvias
+asociadas al fenómeno de El Niño en la costa norte
+del Perú. En este contexto, el uso de sensores de
+humedad permite conocer las condiciones del suelo
+y establecer criterios para regular el riego.
+
+Por ello, se desarrolló un prototipo de riego
+automatizado orientado a las áreas verdes de la
+Universidad Nacional de Trujillo (UNT). El sistema
+utiliza Arduino para procesar las lecturas de los
+sensores y controlar el suministro de agua de acuerdo
+con la humedad del suelo y la disponibilidad de agua
+en el tanque.
+
+Asimismo, se incorporó un lenguaje de dominio
+específico que permite configurar zonas, establecer
+umbrales, definir condiciones y programar instrucciones
+de riego. Su desarrollo comprende el análisis léxico,
+sintáctico y semántico, mientras que el comportamiento
+del controlador se representa mediante una máquina
+de Moore.
+
+Para evaluar el prototipo, se realizaron pruebas de
+funcionamiento y una comparación preliminar con el
+riego manual, considerando el tiempo de riego, la
+cantidad aproximada de agua utilizada y la humedad
+alcanzada. De esta manera, el proyecto vincula los
+contenidos del curso de Lenguajes Formales y Autómatas
+con una necesidad del entorno universitario.
+
+\subsection{Realidad problemática}
+
+El agua es necesaria para las actividades diarias
+y la conservación de la vegetación, pero su disponibilidad
+es limitada en muchas partes del mundo.
+Según \textcite{unesco2024}, aproximadamente la mitad
+de la población mundial enfrenta escasez severa
+de agua durante alguna parte del año. Por ello,
+aprovecharla mejor resulta necesario también
+en actividades como el riego de parques y jardines.
+
+En el Perú, el problema se complica porque el agua
+y la población se distribuyen de manera desigual.
+La \textcite{ana2025} señala que la vertiente
+del Pacífico concentra el 66\,\% de la población,
+pero dispone de solo el 2.2\,\% del agua superficial
+del país. Esta diferencia hace especialmente
+importante cuidar el agua en ciudades de esta
+vertiente, como Trujillo.
+
+En esta ciudad, mantener las áreas verdes requiere
+agua, personal y una adecuada organización.
+En octubre de 2025, la Municipalidad Provincial
+de Trujillo informó que el SEGAT debía atender
+unas 120 hectáreas de áreas verdes en 365 parques,
+46 avenidas y 19 óvalos, con 260 trabajadores
+\parencite{mpt2025areas}. Para apoyar el abastecimiento,
+en abril de ese año se anunció una autorización
+para captar 200~m$^3$ de agua al día, de lunes
+a jueves, desde canales de la cuenca del río Moche
+\parencite{mpt2025agua}.
+
+Sin embargo, conseguir agua para el riego resuelve
+solo una parte del problema. También es necesario
+saber cuándo regar y durante cuánto tiempo.
+Si se sigue siempre el mismo horario, puede
+aplicarse agua cuando el suelo aún está húmedo
+o regarse menos de lo necesario cuando está seco.
+Además, las variaciones de lluvia y temperatura
+asociadas al fenómeno El Niño pueden cambiar
+estas necesidades en la costa norte del Perú
+\parencite{senamhi2014}.
+
+En las áreas verdes de la Universidad Nacional de
+Trujillo, el riego con mangueras depende en gran
+medida del criterio de la persona encargada de
+realizar esta actividad. Sin conocer el nivel de
+humedad del suelo, resulta difícil determinar si
+la cantidad de agua suministrada es suficiente,
+excesiva o insuficiente para la vegetación. Esto
+puede ocasionar tanto un consumo innecesario de
+agua como un riego deficiente.
+
+Frente a esta problemática, se desarrolló un
+prototipo de riego automatizado que utiliza las
+lecturas de los sensores para determinar cuándo
+iniciar y detener el suministro de agua. De esta
+manera, se busca prevenir el exceso o la falta de
+riego, reduciendo la dependencia del criterio
+humano. Asimismo, se incorporó un lenguaje de
+control que permite configurar y programar el
+funcionamiento del sistema.
+
+Para evaluar el prototipo, se realizaron pruebas
+en las áreas verdes de la UNT y una comparación
+preliminar con el riego manual, considerando el
+tiempo de riego, la cantidad aproximada de agua
+utilizada y la humedad alcanzada. Estas pruebas
+permitieron analizar las ventajas y limitaciones
+del sistema automatizado frente al método
+convencional.
+
+
+\subsection{Antecedentes}
+
+\subsubsection{Antecedentes internacionales}
+
+En su artículo, \textcite{goap2018iot} desarrollaron un
+sistema de riego inteligente que utiliza sensores y
+tecnologías del Internet de las cosas. El sistema recoge
+datos sobre la humedad y temperatura del suelo, así
+como información del ambiente, para predecir cuándo
+es necesario regar. Para ello, emplearon un algoritmo
+de aprendizaje automático que permite analizar los
+datos y controlar el riego de forma automática.
+Además, realizaron una prueba piloto durante tres
+semanas para evaluar su funcionamiento.
+
+Este antecedente muestra cómo el uso de sensores y
+herramientas de control permite automatizar el riego
+según las condiciones del suelo y del ambiente. En el
+presente proyecto, esta idea se aplica mediante
+sensores de humedad y un sistema basado en Arduino
+para controlar el riego de las áreas verdes de la UNT.
+
+Por otro lado, \textcite{vera2021irrigation} realizaron
+un artículo de revisión sobre el uso de sensores para
+medir la humedad del suelo y automatizar el riego.
+En su investigación, analizaron cómo funcionan estos
+sensores, qué factores pueden afectar sus mediciones
+y qué aspectos se deben tener en cuenta para
+utilizarlos correctamente, como su calibración y
+colocación en el suelo.
+
+Los autores señalaron que medir la humedad del suelo
+permite decidir con mayor precisión cuándo regar,
+evitando el uso innecesario de agua. Este antecedente
+sirve como referencia para la selección y calibración
+del sensor de humedad utilizado en el presente
+proyecto, así como para establecer los valores que
+determinarán cuándo activar o detener el riego en las
+áreas verdes de la UNT.
+
+\subsubsection{Antecedentes nacionales}
+
+En su tesis, \textcite{salazar} analizó la eficiencia
+del uso del agua en el mantenimiento de las áreas verdes
+del distrito de San Borja, Lima. A partir de este caso,
+examinó la gestión del riego en una zona urbana de clima
+desértico e identificó dificultades técnicas y de gestión,
+además de una participación limitada de los vecinos
+en el cuidado de estos espacios.
+
+Este antecedente aporta un caso peruano para entender
+cómo se organiza el riego y qué dificultades pueden
+afectar el aprovechamiento del agua. En la UNT, este
+enfoque orienta la revisión del riego actual antes
+de compararlo con el sistema automatizado.
+
+En su artículo, \textcite{rinza2022water} evaluaron el uso
+de umbrales basados en imágenes térmicas para determinar
+el momento de riego en el cultivo de papa, variedad
+UNICA, en Lima. Para ello, realizaron ensayos durante
+las campañas 2017--2018, comparando sistemas de riego
+por goteo y por surcos, así como diferentes niveles
+de disponibilidad de agua definidos mediante indicadores
+de estrés hídrico y conductancia estomática.
+
+Los resultados mostraron que el uso de umbrales de
+riego permitió reducir el volumen de agua utilizado
+en ambos sistemas. Asimismo, uno de los tratamientos
+de riego por surcos mantuvo el rendimiento de tubérculos
+frescos sin una reducción significativa, lo que evidenció
+la utilidad de establecer criterios para determinar
+el momento adecuado de riego. Este antecedente aporta
+una referencia sobre la importancia de establecer
+umbrales de control para mejorar el uso del agua,
+aspecto que se considera en el sistema automatizado
+propuesto para las áreas verdes de la UNT.
+
+\subsubsection{Antecedentes locales}
+
+En su tesis, \textcite{arbildo2024} estudió las
+características del suelo para diseñar el riego de
+81 parques del sector 5 de Trujillo. Para ello, analizó
+muestras de suelo tomadas a 30, 60 y 90~cm de profundidad
+y realizó pruebas de infiltración con el método
+de doble cilindro. El estudio reportó una capacidad
+de campo promedio de 17,56\,\% y un punto de marchitez
+permanente promedio de 7,97\,\%. A partir de las
+condiciones estudiadas, el autor propuso una frecuencia
+de riego de 1,4 días.
+
+Estos resultados muestran por qué conviene conocer
+las características del suelo antes de establecer
+una rutina de riego. Para el prototipo de la UNT,
+este antecedente orienta la calibración del sensor
+y la selección de umbrales a partir de mediciones
+en la parcela de ensayo.
+
+En su tesis, \textcite{quiliche2025sistema} evaluó un sistema
+automatizado para el control climático y de riego en
+un invernadero inteligente de una empresa agroindustrial
+ubicada en La Libertad, Trujillo. Para ello, implementó
+un sistema basado en un microcontrolador ESP32,
+sensores de temperatura, humedad relativa y humedad
+del sustrato, además de un caudalímetro y actuadores
+para controlar el riego y otras condiciones ambientales.
+La investigación empleó un diseño cuasiexperimental
+de tipo pre y post intervención, comparando las
+condiciones antes y después de implementar el sistema.
+
+Los resultados mostraron mejoras significativas en
+la regulación de las variables evaluadas, incluyendo
+una mayor estabilidad de la temperatura y una mejor
+regulación hídrica mediante activaciones del riego
+basadas en las condiciones del sustrato. Este
+antecedente aporta una referencia local sobre la
+integración de sensores y actuadores en un sistema
+automatizado. En el presente proyecto, se considera
+este enfoque para implementar el monitoreo y control
+del riego de las áreas verdes de la UNT mediante
+sensores, Arduino e interfaz de usuario.
+
+\subsection{Importancia}
+
+La importancia del proyecto radica en establecer
+criterios de riego basados en la humedad del suelo,
+contribuyendo al uso responsable del agua en el
+mantenimiento de las áreas verdes.
+
+Desde el punto de vista tecnológico, el prototipo
+permite integrar sensores, componentes electrónicos
+y una aplicación informática para controlar y
+supervisar el proceso de riego. Además, el lenguaje
+de control facilita la configuración del sistema
+según las condiciones y necesidades de cada zona,
+sin modificar directamente el código de Arduino.
+
+Desde el punto de vista académico, el proyecto
+permite aplicar los conocimientos adquiridos en
+el curso de Lenguajes Formales y Autómatas a una
+problemática del entorno universitario. El uso de
+expresiones regulares, gramáticas libres de contexto,
+análisis léxico, sintáctico y semántico, junto con
+una máquina de Moore, demuestra la aplicación
+práctica de estos conceptos en el desarrollo de
+un sistema automatizado.
+
+Finalmente, el prototipo constituye una base para
+el desarrollo de sistemas de riego a mayor escala,
+que podrían incorporar más sensores y mecanismos
+de distribución de agua para mejorar el
+mantenimiento de las áreas verdes de la
+Universidad Nacional de Trujillo.
+
+\subsection{Objetivos}
+
+\subsubsection{Objetivo general}
+
+Desarrollar un prototipo de riego automatizado con
+Arduino y un lenguaje de control que permita regular
+el suministro de agua según la humedad del suelo,
+para contribuir al uso adecuado del agua en las áreas 
+verdes de la Universidad Nacional de Trujillo.
+
+\subsubsection{Objetivos específicos}
+
+\begin{enumerate}
+    \item Diseñar e implementar un prototipo de riego
+    automatizado con Arduino y sensores, cuyo
+    funcionamiento se modele mediante una máquina
+    de Moore.
+
+    \item Desarrollar un lenguaje de control mediante
+    expresiones regulares y una gramática libre de
+    contexto, utilizando JFlex, Java CUP y Java para
+    su implementación.
+
+    \item Validar el funcionamiento del prototipo
+    mediante pruebas experimentales, así como
+    comprobar el análisis léxico, sintáctico y
+    semántico del lenguaje de control.
+
+    \item Comparar el riego automatizado con el
+    riego manual, considerando el tiempo de riego,
+    la cantidad aproximada de agua utilizada y la
+    humedad alcanzada, para identificar las ventajas
+    y limitaciones de ambos métodos.
+\end{enumerate}
+
+\subsection{Alcance y limitaciones}
+
+El proyecto comprende el diseño y la implementación
+de un prototipo de riego automatizado a pequeña
+escala, orientado a las áreas verdes de la
+Universidad Nacional de Trujillo. El sistema permite
+regular el suministro de agua según la humedad del
+suelo. Además, cuenta con un mecanismo de
+protección que detiene el riego cuando no existe
+suficiente agua en el tanque.
+
+Asimismo, se desarrolló una aplicación en Java que
+permite visualizar las lecturas de los sensores,
+el estado del sistema, el tiempo de funcionamiento
+de la bomba y sus respectivos gráficos. La aplicación
+incorpora un lenguaje de control que permite
+establecer umbrales de humedad, definir condiciones
+y programar acciones de riego.
+
+Las principales limitaciones del proyecto son las
+siguientes:
+
+\begin{itemize}
+
+    \item El prototipo utiliza un solo sensor de
+    humedad del suelo, por lo que sus lecturas
+    representan únicamente las condiciones del
+    punto donde se encuentra instalado y no las
+    de toda la superficie regada.
+
+    \item La distribución del agua depende de la
+    ubicación de la manguera respecto al sensor
+    de humedad. Si el agua no llega adecuadamente
+    al lugar donde se encuentra el sensor, el
+    sistema podría prolongar el riego hasta
+    detectar la falta de agua en el tanque.
+
+    \item Durante el riego realizado en las áreas verdes
+    de la UNT se utilizaron aproximadamente 0,650 L de
+    agua. Sin embargo, el prototipo no cuenta con un
+    sensor de caudal que permita registrar de manera
+    automática y precisa el volumen de agua suministrado
+    durante cada ciclo de riego.
+
+    \item Los umbrales de humedad establecidos
+    corresponden a las condiciones de prueba
+    del prototipo, por lo que pueden requerir
+    ajustes según el tipo de suelo, la vegetación
+    y las condiciones ambientales.
+
+    \item El prototipo permite controlar una sola
+    zona de riego. Su implementación a mayor
+    escala requeriría incorporar varios sensores
+    de humedad y mecanismos que permitan una
+    mejor distribución del agua, como un sistema
+    de aspersores.
+
+\end{itemize}
+
+
+\section{Desarrollo del proyecto}
+
+\subsection{Análisis}
+
+El sistema comprende dos funciones principales:
+el procesamiento de las instrucciones escritas
+por el usuario y el control del riego a partir
+de las lecturas de los sensores. Ambas funciones
+se complementan para permitir la supervisión
+y automatización del proceso de riego.
+
+\subsubsection{Zona de experimentación}
+
+Las pruebas de funcionamiento del prototipo se
+realizaron en el área verde del Patio de Banderas
+de la Facultad de Ciencias Físicas y Matemáticas
+de la Universidad Nacional de Trujillo.
+
+El área total de referencia mide 28,68 m de largo
+y 12,57 m de ancho, con una superficie rectangular
+aproximada de 360,51 m$^2$.
+
+Debido a las características del prototipo,
+las pruebas se realizaron únicamente en una
+pequeña porción de esta área verde, donde se
+evaluó el comportamiento del sistema ante
+diferentes condiciones de humedad del suelo
+y disponibilidad de agua en el tanque.
+
+Durante el riego realizado en esta zona se
+utilizaron aproximadamente 0,650 L de agua.
+
+La Fig.~\ref{fig:zona} muestra el área de
+referencia donde se realizaron las pruebas
+del sistema.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\columnwidth]{zona_dimensiones.png}
+    \caption{Área de referencia para la experimentación
+    del sistema de riego.}
+    \label{fig:zona}
+\end{figure}
+
+\subsubsection{Requisitos funcionales}
+
+\begin{enumerate}
+
+    \item Adquirir las lecturas del sensor de humedad
+    del suelo y del sensor de nivel de agua.
+
+    \item Controlar la activación y desactivación
+    de la minibomba mediante un módulo relé,
+    de acuerdo con los estados del autómata.
+
+    \item Bloquear el riego cuando se detecte
+    la falta de agua en el tanque y habilitar
+    nuevamente su funcionamiento cuando se
+    restablezca la disponibilidad de agua.
+
+    \item Permitir el funcionamiento automático
+    del prototipo y su control mediante las
+    instrucciones del lenguaje desarrollado.
+
+    \item Realizar el análisis léxico, sintáctico
+    y semántico de los programas escritos por
+    el usuario, informando los errores detectados.
+
+    \item Permitir la configuración de zonas,
+    umbrales de humedad, modos de funcionamiento,
+    instrucciones condicionales y horarios de riego.
+
+    \item Visualizar en tiempo real las lecturas
+    de los sensores, el estado del autómata y
+    el tiempo de funcionamiento de la minibomba.
+
+    \item Registrar y exportar los datos obtenidos
+    durante las pruebas, así como los resultados
+    del análisis del lenguaje.
+
+\end{enumerate}
+
+\subsubsection{Requisitos no funcionales}
+
+\begin{enumerate}
+
+    \item Usabilidad: la aplicación debe presentar
+    una interfaz clara que facilite la supervisión
+    del prototipo y la escritura de instrucciones.
+
+    \item Tiempo de respuesta: el controlador debe
+    actualizar las lecturas de los sensores cada
+    200 ms durante su funcionamiento.
+
+    \item Seguridad: el sistema debe mantener la
+    minibomba desactivada durante la inicialización
+    y ante la falta de agua en el tanque.
+
+    \item Mantenibilidad: el código debe organizarse
+    de manera modular para facilitar su revisión,
+    modificación y corrección de errores.
+
+    \item Compatibilidad: la comunicación entre
+    Arduino y la aplicación Java debe realizarse
+    mediante una conexión serial a 9600 baudios.
+
+    \item Escalabilidad: la estructura del lenguaje
+    debe facilitar la incorporación de nuevas
+    instrucciones y funcionalidades en futuras
+    versiones del sistema.
+
+\end{enumerate}
+
+\subsubsection{Variables de evaluación}
+
+Para evaluar el funcionamiento del prototipo se
+consideraron las siguientes variables:
+
+\begin{itemize}
+
+    \item \textbf{Humedad del suelo:} Valor porcentual
+    obtenido a partir de la calibración del sensor,
+    utilizado como referencia para el control del riego.
+
+    \item \textbf{Disponibilidad de agua:} Lectura
+    analógica del sensor de nivel, utilizada para
+    determinar si existe suficiente agua en el tanque.
+
+    \item \textbf{Tiempo de riego:} Duración del
+    suministro de agua durante cada ciclo.
+
+    \item \textbf{Cantidad de agua utilizada:} Volumen
+    aproximado de agua suministrado durante las pruebas.
+
+    \item \textbf{Estado del autómata:} Condición en
+    la que se encuentra el controlador según las
+    lecturas de los sensores.
+
+\end{itemize}
+
+Para la comparación entre el riego automatizado y
+el manual se consideraron la humedad inicial y final
+del suelo, el tiempo de aplicación y la cantidad
+aproximada de agua utilizada.
+
+Por otra parte, la evaluación del lenguaje de control
+se realizó mediante programas con instrucciones
+válidas e inválidas, verificando los resultados
+del análisis léxico, sintáctico y semántico,
+así como la ejecución de las instrucciones aceptadas.
+
+\subsection{Diseño}
+
+El diseño del sistema comprende la arquitectura
+del prototipo, las conexiones de los componentes
+electrónicos, el modelo del autómata y la estructura
+del lenguaje de control.
+
+También se considera el diseño de la interfaz
+gráfica, la comunicación serial entre Arduino
+y Java, y el registro de los datos obtenidos
+durante el funcionamiento del sistema.
+
+\subsubsection{Arquitectura del sistema}
+
+El sistema se organiza en seis módulos que
+comprenden el procesamiento del lenguaje de
+control, la gestión del riego y el registro
+de los datos obtenidos durante su funcionamiento.
+
+\begin{enumerate}
+
+    \item \textbf{Interfaz de usuario.}
+    Permite escribir y ejecutar programas de riego,
+    consultar los resultados de su análisis y
+    visualizar el funcionamiento del prototipo
+    mediante indicadores y gráficos.
+
+    \item \textbf{Analizador léxico.}
+    Utiliza JFlex para reconocer los tokens del
+    lenguaje, como palabras reservadas,
+    identificadores, números, operadores
+    y delimitadores.
+
+    \item \textbf{Analizador sintáctico.}
+    Recibe los tokens reconocidos y utiliza
+    Java CUP para verificar que las instrucciones
+    cumplan las reglas de la gramática.
+
+    \item \textbf{Analizador semántico e intérprete.}
+    Verifica la validez de las instrucciones,
+    considerando las zonas declaradas, los
+    umbrales de humedad y las restricciones
+    del lenguaje. Una vez validado el programa,
+    el intérprete procesa sus instrucciones.
+
+    \item \textbf{Controlador.}
+    Arduino procesa las lecturas de los sensores
+    y determina el estado del autómata. Según
+    dicho estado, activa o desactiva la minibomba
+    mediante el módulo relé.
+
+    \item \textbf{Registro.}
+    Almacena las lecturas de los sensores,
+    los estados del autómata y el tiempo de
+    funcionamiento de la minibomba. También
+    permite exportar los datos experimentales
+    y los resultados del análisis del lenguaje.
+
+\end{enumerate}
+
+La Fig.~\ref{fig:arquitectura} representa la
+organización de los módulos y la relación
+entre ellos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\columnwidth]{arquitectura_riego.png}
+    \caption{Arquitectura del sistema de riego automatizado.}
+    \label{fig:arquitectura}
+\end{figure}
+
+\subsubsection{Componentes del prototipo}
+
+Para la implementación del prototipo se utilizaron
+los siguientes componentes:
+
+\begin{itemize}
+
+    \item \textbf{Arduino Nano:} Unidad principal
+    de procesamiento encargada de recibir las
+    lecturas de los sensores, ejecutar el autómata
+    y controlar el módulo relé.
+
+    \item \textbf{Arduino Uno:} Placa utilizada como
+    fuente de alimentación de 5 V exclusivamente
+    para la minibomba, sin intervenir en el
+    procesamiento de datos ni en el control del riego.
+
+    \item \textbf{Sensor de humedad del suelo:}
+    Conjunto formado por una sonda resistiva y un
+    módulo acondicionador de señal que proporciona
+    una salida analógica relacionada con la humedad
+    del suelo.
+
+    \item \textbf{Sensor de nivel de agua HW-038:}
+    Dispositivo analógico utilizado para detectar
+    la disponibilidad de agua en el tanque.
+
+    \item \textbf{Módulo relé de 5 V:} Componente
+    encargado de controlar el encendido y apagado
+    de la minibomba mediante una señal digital.
+
+    \item \textbf{Minibomba de agua sumergible:}
+    Motor de corriente continua con una tensión
+    de funcionamiento de 3 a 6 V y un caudal
+    nominal de 120 L/h.
+
+    \item \textbf{Diodo de protección:} Componente
+    utilizado para reducir los efectos de los
+    transitorios de tensión generados por la
+    minibomba durante su desconexión.
+
+    \item \textbf{Manguera:} Permite conducir el
+    agua desde la minibomba hasta la superficie
+    de riego.
+
+    \item \textbf{Depósito de agua:} Recipiente
+    utilizado para almacenar el agua destinada
+    al riego.
+
+    \item \textbf{Protoboard y cables de conexión:}
+    Elementos utilizados para el montaje y la
+    interconexión de los componentes electrónicos.
+
+\end{itemize}
+
+\subsubsection{Conexiones del circuito}
+
+El montaje del prototipo se realiza mediante
+una protoboard que permite distribuir la
+alimentación y establecer las conexiones
+entre las placas Arduino, los sensores, el
+módulo relé y la minibomba. La
+Tabla~\ref{tab:conexiones} presenta las
+conexiones correspondientes a cada componente.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Conexiones del circuito electrónico.}
+    \label{tab:conexiones}
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Componente o pin} &
+        \textbf{Conexión} \\
+        \midrule
+
+        Nano (5 V) & Riel positivo inferior \\
+        Nano (GND) & Riel negativo inferior \\
+        Uno (5 V) & Riel positivo superior \\
+        Uno (GND) & Riel negativo superior \\
+
+        \midrule
+
+        Sonda FC-28 & Módulo LM393 \\
+        LM393 (VCC) & 5 V del Arduino Nano \\
+        LM393 (GND) & GND del Arduino Nano \\
+        LM393 (AO) & A0 del Arduino Nano \\
+        LM393 (DO) & Sin conexión \\
+
+        \midrule
+
+        HW-038 (+) & 5 V del Arduino Nano \\
+        HW-038 (-) & GND del Arduino Nano \\
+        HW-038 (S) & A1 del Arduino Nano \\
+
+        \midrule
+
+        Relé (VCC) & 5 V del Arduino Nano \\
+        Relé (GND) & GND del Arduino Nano \\
+        Relé (IN) & D7 del Arduino Nano \\
+        Relé (COM) & 5 V del Arduino Uno \\
+        Relé (NO) & Positivo de la minibomba \\
+        Relé (NC) & Sin conexión \\
+
+        \midrule
+
+        Minibomba (-) & GND del Arduino Uno \\
+        Diodo (cátodo) & Positivo de la minibomba \\
+        Diodo (ánodo) & Negativo de la minibomba \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+La Fig.~\ref{fig:circuito} presenta la
+distribución de los componentes y sus
+conexiones, representadas mediante el
+software Fritzing.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{circuito.png}
+    \caption{Esquema de conexiones del prototipo.}
+    \label{fig:circuito}
+\end{figure}
+
+El funcionamiento eléctrico del circuito
+se organiza de la siguiente manera:
+
+\begin{itemize}
+
+    \item \textbf{Distribución de la alimentación:}
+    el Arduino Nano, alimentado mediante el
+    puerto USB de la computadora, proporciona
+    energía a los sensores y al módulo relé
+    mediante los rieles inferiores de la
+    protoboard. El Arduino Uno suministra
+    energía exclusivamente a la minibomba
+    mediante los rieles superiores.
+
+    \item \textbf{Adquisición de señales:}
+    la sonda FC-28 detecta las variaciones
+    de humedad del suelo mediante cambios
+    en su resistencia eléctrica. El módulo
+    LM393 proporciona una señal analógica
+    al pin A0 del Arduino Nano. Asimismo,
+    el sensor HW-038 proporciona una señal
+    analógica al pin A1, relacionada con
+    el nivel de agua del depósito.
+
+    \item \textbf{Control de la minibomba:}
+    el Arduino Nano controla el módulo relé
+    mediante el pin digital D7. Cuando se
+    activa el relé, los contactos COM y NO
+    cierran el circuito de alimentación de
+    la minibomba. Al desactivarse, dichos
+    contactos se separan e interrumpen el
+    suministro eléctrico al motor.
+
+    \item \textbf{Separación de los circuitos:}
+    los contactos del relé permiten conmutar
+    la alimentación de la minibomba sin
+    conectar directamente las salidas de
+    alimentación de ambas placas Arduino.
+
+    \item \textbf{Protección eléctrica:}
+    el diodo rectificador 1N4007 se conecta
+    en paralelo con la minibomba y permanece
+    polarizado inversamente durante su
+    funcionamiento normal. Al interrumpirse
+    la alimentación del motor, proporciona
+    una trayectoria para la corriente
+    inductiva, reduciendo los transitorios
+    de tensión.
+
+\end{itemize}
+
+\subsubsection{Control mediante autómata}
+
+El funcionamiento del sistema en modo automático
+se representa mediante una máquina de Moore,
+en la que la activación de la minibomba depende
+del estado actual del controlador.
+
+Para determinar cuándo iniciar y detener el riego,
+se definen dos umbrales de humedad. El umbral bajo
+$U_b$ establece la condición de inicio del riego,
+mientras que el umbral alto $U_a$ determina cuándo
+debe detenerse. Ambos se expresan en porcentaje
+y cumplen la condición:
+
+\begin{equation}
+    0 \leq U_b < U_a \leq 100.
+\end{equation}
+
+Para la configuración del modo automático
+se establecen los siguientes valores:
+
+\begin{equation}
+    U_b = 30\%, \qquad U_a = 60\%.
+\end{equation}
+
+A partir de estos umbrales, cada lectura de
+humedad $H$ se clasifica como baja ($s$),
+intermedia ($m$) o alta ($h$):
+
+\begin{equation}
+    f(H)=
+    \begin{cases}
+        s, & H < U_b,\\
+        m, & U_b \leq H < U_a,\\
+        h, & H \geq U_a.
+    \end{cases}
+\end{equation}
+
+Formalmente, la máquina de Moore se define
+mediante la siguiente sextupla:
+
+\begin{equation}
+    M=(Q,\Sigma,\delta,q_0,\Gamma,\lambda).
+\end{equation}
+
+Donde:
+
+\begin{itemize}
+
+    \item $Q=\{q_0,q_1,q_2\}$ es el conjunto
+    finito de estados.
+
+    \item $\Sigma=\{s,m,h,v,r\}$ es el
+    alfabeto de entrada.
+
+    \item $\delta:Q\times\Sigma\rightarrow Q$
+    es la función de transición.
+
+    \item $q_0$ es el estado inicial.
+
+    \item $\Gamma=\{0,1\}$ es el alfabeto
+    de salida.
+
+    \item $\lambda:Q\rightarrow\Gamma$
+    es la función de salida.
+
+\end{itemize}
+
+Los estados del controlador se definen
+de la siguiente manera:
+
+\begin{itemize}
+
+    \item $q_0$: estado de espera
+    (\texttt{ESPERA}), en el que la
+    minibomba permanece apagada.
+
+    \item $q_1$: estado de riego
+    (\texttt{RIEGO}), en el que la
+    minibomba permanece encendida.
+
+    \item $q_2$: estado de bloqueo
+    (\texttt{TANQUE\_VACIO}), en el que
+    la minibomba permanece apagada debido
+    a la falta de agua.
+
+\end{itemize}
+
+Los símbolos del alfabeto de entrada
+representan las siguientes condiciones:
+
+\begin{itemize}
+
+    \item $s$: humedad inferior al umbral bajo.
+
+    \item $m$: humedad igual o superior al
+    umbral bajo e inferior al umbral alto.
+
+    \item $h$: humedad igual o superior
+    al umbral alto.
+
+    \item $v$: detección de una condición
+    de falta de agua en el depósito.
+
+    \item $r$: recuperación de la disponibilidad
+    de agua después de un bloqueo.
+
+\end{itemize}
+
+La evaluación de la disponibilidad de agua
+tiene prioridad sobre la clasificación de
+la humedad. Por tanto, los símbolos $s$,
+$m$ y $h$ se procesan para el control del
+riego cuando existe agua disponible.
+
+La Tabla~\ref{tab:controlador} presenta
+la función de transición del controlador.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Transiciones del controlador.}
+    \label{tab:controlador}
+    \begin{tabular}{cccccc}
+        \toprule
+        $\delta$ & $s$ & $m$ & $h$ & $v$ & $r$ \\
+        \midrule
+        $q_0$ & $q_1$ & $q_0$ & $q_0$ & $q_2$ & $q_0$ \\
+        $q_1$ & $q_1$ & $q_1$ & $q_0$ & $q_2$ & $q_1$ \\
+        $q_2$ & $q_2$ & $q_2$ & $q_2$ & $q_2$ & $q_0$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La función de salida establece la condición
+de funcionamiento de la minibomba para
+cada estado:
+
+\begin{equation}
+    \lambda(q)=
+    \begin{cases}
+        1, & q=q_1,\\
+        0, & q=q_0 \text{ o } q=q_2.
+    \end{cases}
+\end{equation}
+
+La salida $1$ representa la activación de
+la minibomba, mientras que la salida $0$
+representa su desactivación. Estos valores
+corresponden a las salidas lógicas del
+autómata y no directamente a los niveles
+eléctricos del pin D7, debido a que el
+módulo relé se activa mediante un nivel
+lógico bajo.
+
+La Fig.~\ref{fig:automata} presenta la
+representación gráfica de los estados,
+las transiciones y las salidas de la
+máquina de Moore.
+
+\clearpage
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{descarga.png}
+    \caption{Máquina de Moore para el control
+    del riego con histéresis y bloqueo
+    por falta de agua.}
+    \label{fig:automata}
+\end{figure}
+
+El funcionamiento del autómata se describe
+a continuación:
+
+\begin{itemize}
+
+    \item \textbf{Inicio del riego:}
+    cuando el controlador se encuentra en
+    el estado de espera y existe agua
+    disponible, una lectura de humedad
+    inferior al 30\% produce la transición
+    de $q_0$ a $q_1$, activando la minibomba.
+
+    \item \textbf{Continuidad del riego:}
+    una vez iniciado el riego, la minibomba
+    permanece encendida mientras la humedad
+    sea inferior al 60\% y exista
+    disponibilidad de agua.
+
+    \item \textbf{Finalización del riego:}
+    cuando la humedad alcanza o supera
+    el 60\%, el controlador realiza la
+    transición de $q_1$ a $q_0$,
+    desactivando la minibomba.
+
+    \item \textbf{Histéresis:}
+    cuando la humedad es igual o superior
+    al 30\% e inferior al 60\%, el
+    controlador conserva su estado de
+    espera o riego. El intervalo de
+    histéresis de 30 puntos porcentuales
+    permite reducir las conmutaciones
+    frecuentes del relé ante variaciones
+    de la lectura.
+
+    \item \textbf{Bloqueo por falta de agua:}
+    ante el evento $v$, el controlador
+    pasa al estado $q_2$, independientemente
+    de la humedad registrada, y mantiene
+    la minibomba apagada.
+
+    \item \textbf{Recuperación del sistema:}
+    cuando se confirma la disponibilidad
+    de agua mediante el evento $r$, el
+    controlador retorna al estado $q_0$.
+    Posteriormente, se evalúa nuevamente
+    la humedad para determinar si
+    corresponde iniciar el riego.
+
+\end{itemize}
+
+La definición general del autómata permite
+modificar los umbrales de humedad sin alterar
+su estructura, sus estados ni sus funciones
+de transición y salida. Esta característica
+facilita su integración con el lenguaje
+de control desarrollado para el sistema,
+mediante el cual se pueden establecer
+diferentes configuraciones de riego.
+
+\subsubsection{Calibración y adquisición de datos}
+
+\paragraph{Sensor de humedad del suelo}
+
+Para interpretar las lecturas del sensor FC-28,
+se establecen dos valores de referencia:
+$x_s$ para la condición de suelo seco y
+$x_h$ para la condición de suelo húmedo.
+
+El Arduino Nano dispone de un convertidor
+analógico-digital de 10 bits, por lo que
+las lecturas se encuentran comprendidas
+entre 0 y 1023.
+
+Los valores de referencia configurados
+en el controlador son:
+
+\begin{equation}
+    x_s = 850, \qquad x_h = 350.
+\end{equation}
+
+Cada lectura analógica $x$ se convierte
+en un índice relativo de humedad $H$
+mediante la siguiente expresión:
+
+\begin{equation}
+    H = \operatorname{clip}_{[0,100]}
+    \left(100\frac{x-x_s}{x_h-x_s}\right).
+\end{equation}
+
+La función $\operatorname{clip}$ limita
+el resultado al intervalo de 0 a 100:
+
+\begin{equation}
+    \operatorname{clip}_{[0,100]}(z)=
+    \begin{cases}
+        0, & z < 0,\\
+        z, & 0 \leq z \leq 100,\\
+        100, & z > 100.
+    \end{cases}
+\end{equation}
+
+Al sustituir los valores de referencia,
+se obtiene:
+
+\begin{equation}
+    H = \operatorname{clip}_{[0,100]}
+    \left(\frac{850-x}{5}\right).
+\end{equation}
+
+En Arduino, esta conversión se implementa
+mediante las funciones \texttt{map()} y
+\texttt{constrain()}, obteniendo un índice
+de humedad expresado como un número entero
+entre 0 y 100.
+
+La Tabla~\ref{tab:calibracion_humedad}
+presenta algunos valores teóricos obtenidos
+mediante la expresión anterior.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Conversión teórica de las lecturas
+    analógicas a humedad relativa.}
+    \label{tab:calibracion_humedad}
+    \begin{tabular}{cc}
+        \toprule
+        \textbf{Lectura ADC} &
+        \textbf{Humedad (\%)} \\
+        \midrule
+        850 & 0 \\
+        750 & 20 \\
+        700 & 30 \\
+        600 & 50 \\
+        550 & 60 \\
+        450 & 80 \\
+        350 & 100 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+El porcentaje obtenido representa un índice
+relativo respecto a los valores de referencia
+establecidos y no una medición directa del
+contenido volumétrico de agua en el suelo.
+
+Las características del suelo, su composición,
+la profundidad de inserción de la sonda y
+la distribución del agua pueden influir en
+las lecturas. Por ello, los valores de
+referencia y los umbrales pueden ajustarse
+según las condiciones de aplicación.
+
+\paragraph{Sensor de nivel de agua}
+
+El sensor HW-038 proporciona una señal
+analógica relacionada con la superficie
+de sus pistas conductoras que se encuentra
+en contacto con el agua.
+
+Para reducir la influencia de las
+fluctuaciones instantáneas de la señal,
+el controlador realiza 20 lecturas
+consecutivas y calcula su promedio
+aritmético:
+
+\begin{equation}
+    N = \left\lfloor
+    \frac{1}{20}\sum_{i=1}^{20}n_i
+    \right\rfloor.
+\end{equation}
+
+Donde $n_i$ representa cada lectura
+analógica individual y $N$ corresponde
+al promedio entero utilizado por
+el controlador.
+
+Para determinar la disponibilidad de
+agua en el depósito, se establecen
+dos umbrales:
+
+\begin{align}
+    N_b &= 550,\\
+    N_a &= 620.
+\end{align}
+
+Sea $N_k$ el promedio de las lecturas
+del sensor en la evaluación $k$ y
+$A_k$ la variable que representa
+la disponibilidad de agua.
+
+La actualización de esta variable
+se define mediante:
+
+\begin{equation}
+    A_k =
+    \begin{cases}
+        0, & N_k < N_b,\\
+        A_{k-1}, & N_b \leq N_k < N_a,\\
+        1, & N_k \geq N_a.
+    \end{cases}
+\end{equation}
+
+Donde $A_k=0$ representa una condición
+de falta de agua y $A_k=1$ indica
+que existe agua disponible.
+Inicialmente, la variable de
+disponibilidad de agua se establece
+en cero.
+
+La Tabla~\ref{tab:calibracion_agua}
+resume las condiciones utilizadas
+por el controlador.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Condiciones de disponibilidad de agua.}
+    \label{tab:calibracion_agua}
+    \begin{tabularx}{\columnwidth}
+    {@{}c>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Lectura ADC} &
+        \textbf{Condición} \\
+        \midrule
+        $N < 550$ & Falta de agua \\
+        $550 \leq N < 620$ &
+        Conservación de la condición anterior \\
+        $N \geq 620$ & Agua disponible \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+La diferencia entre ambos umbrales
+establece una histéresis de 70 unidades
+ADC, destinada a reducir los cambios
+frecuentes en la condición de
+disponibilidad de agua ante pequeñas
+variaciones de la señal.
+
+Cuando se detecta falta de agua,
+se genera el evento $v$ del autómata.
+Si el sistema se encuentra bloqueado
+y se recupera la disponibilidad de
+agua, se genera el evento $r$.
+
+La lectura del HW-038 se utiliza
+para determinar la disponibilidad
+de agua y no para medir directamente
+el volumen almacenado en el depósito.
+
+\paragraph{Adquisición y procesamiento de datos}
+
+El Arduino Nano realiza la adquisición
+de las señales analógicas de los
+sensores y procesa las lecturas para
+determinar las condiciones de
+funcionamiento del sistema.
+
+La disponibilidad de agua se verifica
+en cada iteración del bucle principal,
+antes de comprobar el intervalo de
+muestreo. Esto permite que el bloqueo
+por falta de agua tenga prioridad
+sobre las demás operaciones del
+controlador.
+
+Para la lectura periódica de humedad
+y la transmisión de datos se establece
+un intervalo de 200 ms, equivalente
+a una frecuencia nominal de 5 Hz:
+
+\begin{equation}
+    f_s = \frac{1}{T_s}
+        = \frac{1}{0.2}
+        = 5\ \text{Hz}.
+\end{equation}
+
+El intervalo se controla mediante
+la función \texttt{millis()}, sin
+utilizar retardos bloqueantes
+para establecer el periodo de
+muestreo.
+
+Los datos se transmiten a la aplicación
+Java mediante una conexión serial
+a 9600 baudios, lo que permite
+supervisar las variables del sistema
+y registrar su comportamiento.
+
+El control automático se ejecuta
+directamente en el Arduino Nano.
+Por tanto, mientras la placa permanezca
+alimentada y se encuentre en modo
+automático, el sistema puede continuar
+funcionando aunque se cierre la
+aplicación Java.
+
+Los valores de referencia y los
+umbrales presentados corresponden
+a la configuración actual del
+prototipo. Las configuraciones
+empleadas durante los ensayos
+experimentales se especifican
+junto con sus respectivos resultados.
+
+\paragraph{Adquisición y procesamiento de datos}
+
+El Arduino Nano realiza la adquisición
+periódica de las señales analógicas de
+los sensores. Para la lectura de humedad
+y la transmisión de los datos se establece
+un intervalo de 200 ms, equivalente a una
+frecuencia nominal de adquisición de 5 Hz:
+
+\begin{equation}
+    f_s = \frac{1}{T_s}
+        = \frac{1}{0.2}
+        = 5\ \text{Hz}.
+\end{equation}
+
+A partir de las lecturas obtenidas, el
+controlador determina la disponibilidad
+de agua, clasifica la humedad del suelo
+y actualiza el estado de la minibomba
+según las condiciones de funcionamiento.
+
+Los datos se transmiten a la aplicación
+Java mediante una conexión serial a
+9600 baudios, lo que permite supervisar
+las variables del sistema y registrar
+su comportamiento.
+
+El control automático se ejecuta
+directamente en el Arduino Nano.
+Por tanto, mientras la placa permanezca
+alimentada y se encuentre en modo
+automático, el sistema puede continuar
+funcionando aunque se cierre la
+aplicación Java.
+
+Los valores de referencia y los umbrales
+presentados corresponden a la configuración
+establecida para el prototipo. Las
+configuraciones empleadas durante los
+ensayos experimentales se especifican
+junto con sus respectivos resultados.
+
+\subsubsection{Diseño léxico}
+
+El análisis léxico constituye la primera etapa
+del procesamiento del lenguaje de riego.
+Su función consiste en recorrer el código
+fuente, identificar las secuencias de
+caracteres que conforman los lexemas y
+clasificarlas en sus correspondientes tokens.
+
+Para implementar esta etapa se utiliza
+JFlex, herramienta que permite generar
+analizadores léxicos a partir de reglas
+definidas mediante expresiones regulares.
+
+Las expresiones regulares utilizadas para
+reconocer identificadores, números enteros,
+pines y horas se presentan a continuación:
+
+\begin{lstlisting}[style=riego]
+ID    = [A-Za-z][A-Za-z0-9_]*
+NUM   = [0-9]+
+PIN_A = A[0-5]
+PIN_D = D([0-9]|1[0-3])
+HORA  = ([01][0-9]|2[0-3]):[0-5][0-9]
+\end{lstlisting}
+
+Cada expresión regular establece las
+condiciones que debe cumplir un lexema
+para pertenecer a una determinada
+categoría:
+
+\begin{itemize}
+
+    \item \textbf{ID:} reconoce identificadores
+    que comienzan con una letra, seguida
+    de cero o más letras, dígitos o
+    guiones bajos.
+
+    \item \textbf{NUM:} reconoce secuencias
+    de uno o más dígitos decimales.
+
+    \item \textbf{PIN\_A:} reconoce los
+    identificadores de pines analógicos
+    comprendidos entre A0 y A5.
+
+    \item \textbf{PIN\_D:} reconoce los
+    identificadores de pines digitales
+    comprendidos entre D0 y D13.
+
+    \item \textbf{HORA:} reconoce horas
+    en formato de 24 horas, comprendidas
+    entre 00:00 y 23:59.
+
+\end{itemize}
+
+Además de estas expresiones regulares,
+el analizador reconoce palabras reservadas,
+operadores de comparación y delimitadores.
+
+La Tabla~\ref{tab:tokens_riego} presenta
+las categorías de tokens que conforman
+el lenguaje de riego.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Categorías de tokens del
+    lenguaje de riego.}
+    \label{tab:tokens_riego}
+    \footnotesize
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}Xc@{}}
+        \toprule
+        \textbf{Categoría} &
+        \textbf{Elementos} &
+        \textbf{Cant.} \\
+        \midrule
+
+        Reservadas &
+        \texttt{ZONA}, \texttt{SENSOR},
+        \texttt{RELE}, \texttt{UMBRAL},
+        \texttt{MODO}, \texttt{NORMAL},
+        \texttt{SEQUIA}, \texttt{SI},
+        \texttt{HUMEDAD}, \texttt{ENTONCES},
+        \texttt{SINO}, \texttt{REGAR},
+        \texttt{PROGRAMAR}.
+        & 13 \\
+
+        Valores &
+        \texttt{ID}, \texttt{NUM},
+        \texttt{PIN\_A}, \texttt{PIN\_D},
+        \texttt{HORA}.
+        & 5 \\
+
+        Operadores &
+        \texttt{<}, \texttt{>},
+        \texttt{<=}, \texttt{>=},
+        \texttt{==}.
+        & 5 \\
+
+        Delimitadores &
+        Paréntesis de apertura y cierre,
+        coma y punto y coma.
+        & 4 \\
+
+        \midrule
+        \multicolumn{2}{r}{\textbf{Total}} &
+        \textbf{27} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Cuando varias reglas coinciden con una
+misma secuencia de caracteres, JFlex
+selecciona aquella que reconoce el
+lexema de mayor longitud. Si dos o más
+reglas coinciden en longitud, se aplica
+la que aparece primero en la
+especificación léxica.
+
+Por esta razón, las reglas correspondientes
+a las palabras reservadas y a los pines
+se establecen antes de la regla general
+de identificadores. De esta manera,
+\texttt{ZONA} se reconoce como una palabra
+reservada y \texttt{A0} como un pin
+analógico, en lugar de clasificarse
+como identificadores.
+
+Los espacios en blanco, los saltos de
+línea y los comentarios iniciados con
+\texttt{//} se omiten durante el
+reconocimiento de tokens. Sin embargo,
+el analizador conserva el seguimiento
+de la línea y la columna para identificar
+la posición de los lexemas dentro del
+código fuente.
+
+Por ejemplo, para la siguiente instrucción:
+
+\begin{lstlisting}[style=riego]
+REGAR(jardin,1);
+\end{lstlisting}
+
+El analizador léxico genera la secuencia
+de tokens presentada en la
+Tabla~\ref{tab:ejemplo_lexico}.
+
+\newpage
+
+\begin{table}[htbp]
+    \centering
+    \caption{Reconocimiento léxico de una
+    instrucción de riego.}
+    \label{tab:ejemplo_lexico}
+    \begin{tabular}{cll}
+        \toprule
+        \textbf{N.} &
+        \textbf{Lexema} &
+        \textbf{Token} \\
+        \midrule
+        1 & \texttt{REGAR}  & REGAR \\
+        2 & \texttt{(}      & Paréntesis izquierdo \\
+        3 & \texttt{jardin} & ID \\
+        4 & \texttt{,}      & Coma \\
+        5 & \texttt{1}      & NUM \\
+        6 & \texttt{)}      & Paréntesis derecho \\
+        7 & \texttt{;}      & Punto y coma \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Si durante el reconocimiento se encuentra
+un carácter que no coincide con ninguna
+regla léxica, el análisis se detiene y
+se informa la ubicación del error.
+
+El lenguaje define un total de 27 tipos
+de tokens propios. Java CUP incorpora,
+adicionalmente, los símbolos especiales
+de fin de archivo y de error.
+
+La secuencia de tokens reconocidos se
+entrega al analizador sintáctico, encargado
+de verificar que las instrucciones
+cumplan las producciones establecidas
+en la gramática del lenguaje.
+
+\subsubsection{Diseño sintáctico}
+
+El análisis sintáctico constituye la segunda
+etapa del procesamiento del lenguaje de riego.
+Su función consiste en verificar que la
+secuencia de tokens obtenida durante el
+análisis léxico cumpla las reglas gramaticales
+establecidas para el lenguaje.
+
+Para implementar esta etapa se utiliza
+Java CUP, una herramienta que permite
+generar analizadores sintácticos a partir
+de una gramática libre de contexto.
+
+Formalmente, la gramática se representa
+mediante la cuádrupla:
+
+\begin{equation}
+    G=(V_N,V_T,P,S).
+\end{equation}
+
+Donde:
+
+\begin{itemize}
+
+    \item $V_N$ es el conjunto de símbolos
+    no terminales.
+
+    \item $V_T$ es el conjunto de símbolos
+    terminales, correspondientes a los
+    tokens del lenguaje.
+
+    \item $P$ es el conjunto de reglas
+    de producción.
+
+    \item $S$ es el símbolo inicial,
+    representado por \texttt{programa}.
+
+\end{itemize}
+
+El conjunto de símbolos no terminales
+está conformado por:
+
+\begin{equation}
+    V_N =
+    \left\{
+    \begin{array}{l}
+        programa, lista, sentencia,\\
+        cerrada, abierta, simple,\\
+        declaracion, modo, riego,\\
+        programacion, condicion, op
+    \end{array}
+    \right\}.
+\end{equation}
+
+El conjunto de símbolos terminales
+corresponde a los 27 tipos de tokens
+presentados en la
+Tabla~\ref{tab:tokens_riego}.
+
+La gramática permite declarar zonas,
+seleccionar modos de funcionamiento,
+solicitar riegos, establecer horarios
+y formular instrucciones condicionales
+según la humedad de una zona.
+
+Las reglas de producción se presentan
+a continuación:
+
+\begin{lstlisting}[style=riego]
+programa -> lista
+
+lista -> lista sentencia | epsilon
+
+sentencia -> cerrada | abierta
+
+cerrada -> simple
+         | SI condicion ENTONCES cerrada
+           SINO cerrada
+
+abierta -> SI condicion ENTONCES sentencia
+         | SI condicion ENTONCES cerrada
+           SINO abierta
+
+simple -> declaracion
+       | modo
+       | riego
+       | programacion
+
+declaracion ->
+   ZONA ID SENSOR ( PIN_A )
+   RELE ( PIN_D ) UMBRAL ( NUM , NUM ) ;
+
+modo -> MODO NORMAL ;
+     | MODO SEQUIA ;
+
+riego -> REGAR ( ID , NUM ) ;
+
+programacion ->
+   PROGRAMAR ( ID , HORA , NUM ) ;
+
+condicion -> HUMEDAD ( ID ) op NUM
+
+op -> < | > | <= | >= | ==
+\end{lstlisting}
+
+El símbolo \texttt{epsilon} representa
+la cadena vacía $\varepsilon$. Su inclusión
+en la producción de \texttt{lista} permite
+representar una secuencia de cero o más
+sentencias.
+
+\paragraph{Estructura de las instrucciones}
+
+Las producciones de la gramática permiten
+reconocer las siguientes estructuras:
+
+\begin{itemize}
+
+    \item \textbf{Declaración de zona:}
+    establece un identificador, un pin
+    analógico para el sensor, un pin
+    digital para el relé y dos umbrales
+    de humedad.
+
+    \item \textbf{Selección de modo:}
+    permite establecer el modo
+    \texttt{NORMAL} o \texttt{SEQUIA}.
+
+    \item \textbf{Solicitud de riego:}
+    especifica la zona y la duración
+    máxima solicitada.
+
+    \item \textbf{Programación de riego:}
+    establece la zona, la hora y la
+    duración máxima solicitada.
+
+    \item \textbf{Instrucción condicional:}
+    permite evaluar la humedad de una
+    zona mediante un operador de
+    comparación y ejecutar una sentencia
+    según el resultado de la condición.
+
+\end{itemize}
+
+\paragraph{Sentencias abiertas y cerradas}
+
+La utilización de instrucciones
+condicionales anidadas puede generar
+ambigüedad al determinar a qué
+instrucción \texttt{SI} corresponde
+una cláusula \texttt{SINO}.
+
+Este problema se conoce como
+\textit{dangling else}. Para resolverlo,
+la gramática distingue entre sentencias
+abiertas y cerradas.
+
+Una sentencia cerrada es una instrucción
+simple o una estructura condicional
+en la que todas las instrucciones
+\texttt{SI} tienen asociada su
+correspondiente cláusula \texttt{SINO}.
+
+Por otra parte, una sentencia abierta
+contiene al menos una instrucción
+condicional cuya alternativa
+\texttt{SINO} permanece pendiente.
+
+Por ejemplo, se considera la siguiente
+estructura condicional anidada:
+
+\begin{lstlisting}[style=riego]
+SI HUMEDAD(jardin) < 30 ENTONCES
+    SI HUMEDAD(jardin) < 20 ENTONCES
+        REGAR(jardin,1);
+    SINO
+        REGAR(jardin,2);
+\end{lstlisting}
+
+Mediante las producciones establecidas,
+la cláusula \texttt{SINO} se asocia
+con la instrucción \texttt{SI} más
+cercana que todavía no posee una
+alternativa.
+
+En este ejemplo, el \texttt{SINO}
+corresponde a la condición que compara
+la humedad con el valor 20, mientras
+que la condición externa permanece
+sin alternativa.
+
+Esta separación permite establecer
+una interpretación sintáctica definida
+para las estructuras condicionales
+anidadas.
+
+\paragraph{Reconocimiento de instrucciones}
+
+Para ilustrar el reconocimiento
+sintáctico, se considera la instrucción:
+
+\begin{lstlisting}[style=riego]
+REGAR(jardin,1);
+\end{lstlisting}
+
+A partir del símbolo inicial se obtiene
+la siguiente derivación:
+
+\begin{equation}
+\begin{aligned}
+    programa
+    &\Rightarrow lista\\
+    &\Rightarrow lista\ sentencia\\
+    &\Rightarrow sentencia\\
+    &\Rightarrow cerrada\\
+    &\Rightarrow simple\\
+    &\Rightarrow riego\\
+    &\Rightarrow REGAR\ (ID,NUM)\ ;
+\end{aligned}
+\end{equation}
+
+La secuencia resultante coincide con
+los tokens obtenidos durante el
+análisis léxico de la instrucción.
+
+Cuando una secuencia de tokens no
+cumple las producciones de la gramática,
+el analizador informa la presencia
+de un error sintáctico y su ubicación
+dentro del código fuente.
+
+Una vez reconocida la estructura del
+programa, se construye su representación
+interna para realizar las verificaciones
+semánticas correspondientes.
+
+La aceptación sintáctica de una
+instrucción no garantiza que pueda
+ejecutarse, puesto que todavía deben
+comprobarse restricciones como la
+existencia de las zonas, la validez
+de los umbrales y la compatibilidad
+de los pines.
+
+\subsubsection{Restricciones semánticas}
+
+El análisis semántico verifica que las
+instrucciones reconocidas por el analizador
+sintáctico cumplan las restricciones
+establecidas para el funcionamiento
+del sistema de riego.
+
+Aunque una instrucción presente una
+estructura sintáctica válida, su ejecución
+puede resultar incorrecta si utiliza
+una zona no declarada, valores fuera
+del intervalo permitido o recursos
+incompatibles con el prototipo.
+
+Las restricciones semánticas del lenguaje
+se establecen de la siguiente manera:
+
+\begin{itemize}
+
+    \item \textbf{Identificación de zonas:}
+    cada zona debe poseer un identificador
+    único. No se permite declarar dos
+    zonas con el mismo nombre.
+
+    \item \textbf{Declaración previa:}
+    toda zona utilizada en una solicitud
+    de riego, programación o condición
+    debe haber sido declarada previamente.
+
+    \item \textbf{Nivel de declaración:}
+    las instrucciones \texttt{ZONA} y
+    \texttt{MODO} únicamente se admiten
+    en el nivel principal del programa.
+    Por tanto, no pueden utilizarse como
+    sentencias internas de una estructura
+    condicional.
+
+    \item \textbf{Identificadores:}
+    los nombres de las zonas distinguen
+    entre mayúsculas y minúsculas y no
+    pueden coincidir con las palabras
+    reservadas ni con los nombres de
+    pines reconocidos por el analizador
+    léxico.
+
+    \item \textbf{Umbrales de humedad:}
+    los valores establecidos mediante
+    la instrucción \texttt{UMBRAL}
+    deben cumplir la condición:
+
+    \begin{equation}
+        0 \leq U_b < U_a \leq 100.
+    \end{equation}
+
+    \item \textbf{Duración del riego:}
+    las duraciones especificadas mediante
+    las instrucciones \texttt{REGAR}
+    y \texttt{PROGRAMAR} deben ser
+    números enteros positivos.
+
+    \item \textbf{Compatibilidad de pines:}
+    los pines asignados a los sensores
+    y relés deben ser compatibles con
+    las funciones que desempeñan y con
+    los recursos disponibles en el
+    montaje electrónico.
+
+\end{itemize}
+
+\paragraph{Restricciones del prototipo}
+
+El montaje electrónico implementado
+dispone de una zona física de riego.
+La asignación de los pines utilizados
+por el controlador se presenta en la
+Tabla~\ref{tab:restricciones_pines}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Asignación de pines del
+    prototipo implementado.}
+    \label{tab:restricciones_pines}
+    \begin{tabularx}{\columnwidth}
+    {@{}c>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Pin} &
+        \textbf{Función asignada} \\
+        \midrule
+        A0 & Lectura del sensor de
+        humedad FC-28. \\
+        A1 & Lectura del sensor de
+        nivel de agua HW-038. \\
+        D7 & Control del módulo relé
+        para la activación de la
+        minibomba. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+El pin A1 se encuentra destinado a
+la supervisión de la disponibilidad
+de agua, por lo que no debe asignarse
+a un sensor de humedad adicional
+en la configuración actual.
+
+Aunque las expresiones regulares y
+la gramática permiten reconocer
+diferentes pines y declarar múltiples
+zonas, el montaje implementado
+utiliza únicamente el sensor de
+humedad conectado a A0 y el relé
+conectado a D7.
+
+El control independiente de zonas
+adicionales requeriría ampliar el
+montaje electrónico y adaptar el
+controlador para gestionar los
+sensores y actuadores correspondientes.
+
+\paragraph{Validación semántica}
+
+Para ilustrar la diferencia entre
+la aceptación sintáctica y semántica,
+se presentan los siguientes ejemplos.
+
+Una declaración válida de zona es:
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,60);
+\end{lstlisting}
+
+La instrucción cumple la estructura
+gramatical, utiliza los pines del
+prototipo y establece dos umbrales
+dentro del intervalo permitido.
+
+Por el contrario, la siguiente
+declaración presenta una estructura
+sintáctica válida, pero contiene
+umbrales incorrectos:
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(60,30);
+\end{lstlisting}
+
+En este caso, el umbral bajo es
+superior al umbral alto, por lo
+que no se cumple la condición
+establecida para el control
+mediante histéresis.
+
+Otro ejemplo corresponde a una
+solicitud de riego dirigida a una
+zona no declarada:
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,60);
+
+REGAR(parque,1);
+\end{lstlisting}
+
+Aunque ambas instrucciones cumplen
+las producciones de la gramática,
+la zona \texttt{parque} no ha sido
+declarada previamente.
+
+Por tanto, el programa no supera
+la validación semántica.
+
+Estas verificaciones permiten detectar
+configuraciones e instrucciones
+incorrectas antes de enviar las
+órdenes al controlador Arduino.
+
+\subsubsection{Diseño semántico y representación interna}
+
+Una vez reconocida la estructura sintáctica
+del programa, se construye una representación
+interna mediante un árbol de sintaxis
+abstracta (AST, por sus siglas en inglés).
+
+Esta representación organiza las instrucciones
+del lenguaje de forma jerárquica, conservando
+los elementos necesarios para su validación
+y posterior interpretación.
+
+\paragraph{Árbol de sintaxis abstracta}
+
+El árbol de sintaxis abstracta representa
+las diferentes instrucciones que conforman
+un programa de riego:
+
+\begin{itemize}
+
+    \item \textbf{Declaración de zona:}
+    almacena el identificador, el pin
+    del sensor, el pin del relé y los
+    umbrales de humedad.
+
+    \item \textbf{Cambio de modo:}
+    representa la selección del modo
+    \texttt{NORMAL} o \texttt{SEQUIA}.
+
+    \item \textbf{Orden de riego:}
+    contiene el identificador de la zona
+    y la duración solicitada.
+
+    \item \textbf{Programación:}
+    almacena la zona, la hora y la
+    duración solicitada para el riego.
+
+    \item \textbf{Condición de humedad:}
+    representa la zona consultada,
+    el operador de comparación y el
+    valor con el que se compara
+    la humedad.
+
+    \item \textbf{Instrucción condicional:}
+    contiene una condición, una sentencia
+    asociada a su cumplimiento y,
+    opcionalmente, una sentencia
+    alternativa.
+
+\end{itemize}
+
+A diferencia de un árbol de derivación,
+el árbol de sintaxis abstracta no necesita
+representar todos los símbolos de la
+gramática, sino únicamente aquellos
+elementos relevantes para el significado
+de las instrucciones.
+
+\paragraph{Tabla de símbolos}
+
+Durante el análisis semántico se utiliza
+una tabla de símbolos para almacenar
+la información correspondiente a las
+zonas declaradas en el programa.
+
+Cada entrada contiene el identificador
+de la zona, los pines asignados y los
+umbrales de humedad.
+
+Por ejemplo, para la declaración:
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,60);
+\end{lstlisting}
+
+La información asociada a la zona se
+representa en la
+Tabla~\ref{tab:simbolos_riego}.
+
+\newpage
+
+\begin{table}[htbp]
+    \centering
+    \caption{Ejemplo de una entrada
+    en la tabla de símbolos.}
+    \label{tab:simbolos_riego}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Atributo} &
+        \textbf{Valor} \\
+        \midrule
+        Identificador & jardin \\
+        Pin del sensor & A0 \\
+        Pin del relé & D7 \\
+        Umbral bajo & 30\% \\
+        Umbral alto & 60\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+El analizador semántico recorre la
+representación interna del programa
+y consulta la tabla de símbolos para
+comprobar la existencia de las zonas
+referenciadas y el cumplimiento de
+las restricciones establecidas.
+
+Una vez superadas las verificaciones
+léxica, sintáctica y semántica,
+el intérprete puede procesar las
+instrucciones del programa.
+
+\paragraph{Interpretación de las órdenes de riego}
+
+La instrucción
+\texttt{REGAR(zona,minutos)}
+representa una solicitud de riego
+con una duración máxima expresada
+en minutos.
+
+Antes de iniciar un nuevo ciclo,
+el controlador verifica las siguientes
+condiciones:
+
+\begin{itemize}
+
+    \item El sistema se encuentra en
+    el modo de control mediante reglas.
+
+    \item Existe disponibilidad de agua
+    en el depósito.
+
+    \item La humedad registrada es
+    inferior al umbral bajo de la zona.
+
+\end{itemize}
+
+Si alguna de estas condiciones no
+se cumple, no se inicia un nuevo
+ciclo de riego.
+
+Cuando existe un ciclo activo y se
+recibe otra solicitud válida, se
+conserva el plazo del ciclo en curso,
+sin reiniciar su temporizador.
+
+Una vez iniciado el riego, la minibomba
+se desactiva cuando ocurre alguna de
+las siguientes condiciones:
+
+\begin{itemize}
+
+    \item La humedad alcanza o supera
+    el umbral alto.
+
+    \item Se alcanza la duración
+    máxima establecida para el ciclo.
+
+    \item Se detecta falta de agua
+    en el depósito.
+
+\end{itemize}
+
+El bloqueo por falta de agua tiene
+prioridad sobre las solicitudes de
+riego. Cuando finaliza un ciclo por
+agotamiento de su duración, se requiere
+una nueva solicitud válida para
+iniciar otro ciclo.
+
+\paragraph{Modos de funcionamiento del lenguaje}
+
+El lenguaje permite seleccionar dos
+modos mediante la instrucción
+\texttt{MODO}: \texttt{NORMAL}
+y \texttt{SEQUIA}.
+
+Estos modos establecen diferentes
+límites de duración para las órdenes
+de riego, tal como se presenta en
+la Tabla~\ref{tab:modos_riego}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Límites de duración del
+    riego mediante reglas.}
+    \label{tab:modos_riego}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Modo} &
+        \textbf{Duración máxima} \\
+        \midrule
+        \texttt{NORMAL} & 30 s \\
+        \texttt{SEQUIA} & 15 s \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Sea $t_s$ la duración solicitada
+por el programa, expresada en minutos.
+Su equivalente en segundos se obtiene
+mediante:
+
+\begin{equation}
+    t_r = 60t_s.
+\end{equation}
+
+El límite de duración correspondiente
+al modo seleccionado se define como:
+
+\begin{equation}
+    L(m)=
+    \begin{cases}
+        30, & m=\text{NORMAL},\\
+        15, & m=\text{SEQUIA}.
+    \end{cases}
+\end{equation}
+
+La duración máxima efectiva del
+ciclo de riego se expresa mediante:
+
+\begin{equation}
+    t_{\max}=\min\left(t_r,L(m)\right).
+\end{equation}
+
+Por ejemplo, una solicitud de un
+minuto representa una duración
+solicitada de 60 segundos. Sin embargo,
+el límite efectivo será de 30 segundos
+en modo \texttt{NORMAL} y de
+15 segundos en modo \texttt{SEQUIA}.
+
+La duración real del riego puede
+ser inferior a estos límites si
+se alcanza el umbral alto de humedad
+o se detecta falta de agua.
+
+Los límites temporales corresponden
+a la configuración del prototipo
+para el control mediante reglas.
+No representan tiempos óptimos de
+riego determinados para la vegetación
+de la zona de experimentación.
+
+Estos límites no se aplican al modo
+automático, cuyo funcionamiento se
+rige por las condiciones establecidas
+en la máquina de Moore.
+
+\paragraph{Interpretación de condiciones}
+
+La instrucción \texttt{SI} permite
+evaluar la humedad registrada en
+una zona mediante los operadores
+de comparación definidos en el
+lenguaje.
+
+El intérprete compara la lectura
+de humedad con el valor indicado
+en la condición y determina la
+sentencia que corresponde procesar.
+
+Si la condición es verdadera, se
+procesa la sentencia asociada a
+\texttt{ENTONCES}. En caso contrario,
+se procesa la sentencia asociada
+a \texttt{SINO}, siempre que esta
+haya sido definida.
+
+La selección de una orden de riego
+mediante una condición no implica
+necesariamente la activación de la
+minibomba, puesto que el controlador
+Arduino verifica nuevamente las
+condiciones locales antes de iniciar
+un ciclo.
+
+\paragraph{Programación del riego}
+
+La instrucción
+\texttt{PROGRAMAR(zona,hora,minutos)}
+permite establecer una solicitud
+de riego asociada a una hora
+determinada.
+
+El diseño del planificador utiliza
+la hora local del equipo en el
+que se ejecuta la aplicación Java
+y contempla la emisión de cada
+solicitud programada una sola vez
+por fecha.
+
+Al llegar la hora establecida,
+la solicitud queda sujeta a las
+mismas condiciones de disponibilidad
+de agua, humedad y duración máxima
+que una orden de riego directa.
+
+La programación horaria requiere
+que la aplicación Java permanezca
+en ejecución y mantenga comunicación
+con el controlador.
+
+Para implementar una programación
+horaria independiente del equipo,
+sería necesario incorporar un
+reloj en tiempo real u otro
+mecanismo de sincronización
+en Arduino.
+
+De esta manera, la representación
+interna del programa, la tabla
+de símbolos y el intérprete permiten
+relacionar las instrucciones del
+lenguaje con las operaciones del
+controlador físico.
+
+\subsubsection{Diseño de la interfaz de usuario}
+
+La interfaz gráfica se desarrolla en Java
+con la finalidad de facilitar la supervisión
+del prototipo, la visualización de las
+mediciones y la utilización del lenguaje
+de control.
+
+La aplicación organiza sus funcionalidades
+en tres pestañas: \textit{Monitor Arduino},
+\textit{Gráficos} y \textit{Lenguaje de riego}.
+
+\paragraph{Monitor Arduino}
+
+Esta pestaña permite establecer la comunicación
+serial entre la aplicación y el Arduino Nano,
+así como supervisar las condiciones de
+funcionamiento del prototipo.
+
+Las principales funcionalidades son:
+
+\begin{itemize}
+
+    \item Actualización de la lista de
+    puertos seriales disponibles.
+
+    \item Selección del puerto y establecimiento
+    o finalización de la conexión con Arduino.
+
+    \item Visualización del índice relativo
+    de humedad del suelo.
+
+    \item Visualización de la lectura analógica
+    del sensor de nivel de agua.
+
+    \item Identificación del estado actual
+    del controlador: \texttt{ESPERA},
+    \texttt{RIEGO} o \texttt{TANQUE\_VACIO}.
+
+    \item Visualización de la condición
+    de activación de la minibomba.
+
+    \item Visualización del tiempo del ciclo
+    de riego y del tiempo acumulado de
+    funcionamiento de la minibomba.
+
+    \item Registro de las mediciones recibidas
+    mediante una tabla de datos.
+
+    \item Visualización de los mensajes
+    relacionados con la comunicación
+    y el funcionamiento del controlador.
+
+\end{itemize}
+
+La Fig.~\ref{fig:interfaz_monitor} muestra
+la pestaña destinada a la supervisión
+del sistema de riego.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {interfaz_monitor.jpg}
+    \caption{Interfaz de supervisión
+    del sistema de riego.}
+    \label{fig:interfaz_monitor}
+\end{figure}
+
+El indicador de la minibomba representa
+la orden de activación registrada por
+el controlador. Este indicador no
+constituye una medición directa del
+caudal ni una comprobación independiente
+del funcionamiento mecánico de la bomba.
+
+\paragraph{Gráficos}
+
+Esta pestaña permite visualizar el
+comportamiento de las variables registradas
+durante el funcionamiento del prototipo.
+
+La información se organiza mediante
+tres representaciones gráficas:
+
+\begin{itemize}
+
+    \item \textbf{Gráfico de humedad:}
+    representa la evolución del índice
+    relativo de humedad del suelo.
+
+    \item \textbf{Gráfico de nivel de agua:}
+    representa las variaciones de las
+    lecturas analógicas del sensor HW-038.
+
+    \item \textbf{Gráfico de tiempo de riego:}
+    permite observar el comportamiento
+    temporal asociado al funcionamiento
+    de la minibomba.
+
+\end{itemize}
+
+La representación gráfica complementa
+la información presentada en la tabla
+de mediciones y facilita la identificación
+de variaciones en las lecturas durante
+los ensayos.
+
+La Fig.~\ref{fig:interfaz_graficos} muestra
+la distribución de esta pestaña.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {interfaz_graficos.jpg}
+    \caption{Interfaz de visualización
+    gráfica de las variables del sistema.}
+    \label{fig:interfaz_graficos}
+\end{figure}
+
+\paragraph{Lenguaje de riego}
+
+Esta pestaña proporciona un entorno
+para escribir, analizar y ejecutar
+programas mediante el lenguaje de
+control desarrollado.
+
+El usuario puede introducir instrucciones
+para declarar zonas, establecer umbrales,
+seleccionar modos de funcionamiento,
+solicitar riegos y definir condiciones
+o programaciones horarias.
+
+La interfaz permite consultar de manera
+diferenciada los resultados de las
+siguientes etapas:
+
+\begin{itemize}
+
+    \item \textbf{Análisis léxico:}
+    presenta los tokens reconocidos,
+    sus lexemas y sus posiciones
+    dentro del código fuente.
+
+    \item \textbf{Análisis sintáctico:}
+    informa si las instrucciones
+    cumplen las producciones de
+    la gramática.
+
+    \item \textbf{Análisis semántico:}
+    presenta los resultados de la
+    verificación de las restricciones
+    del lenguaje.
+
+    \item \textbf{Ejecución:}
+    presenta los mensajes relacionados
+    con el procesamiento de las
+    instrucciones y las respuestas
+    del controlador.
+
+\end{itemize}
+
+La ejecución del programa requiere
+que este supere las verificaciones
+léxica, sintáctica y semántica.
+
+La Fig.~\ref{fig:interfaz_lenguaje} muestra
+el entorno destinado a la edición
+y procesamiento de los programas
+de riego.
+
+\clearpage
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {interfaz_lenguaje.jpg}
+    \caption{Interfaz de edición, análisis
+    y ejecución del lenguaje de riego.}
+    \label{fig:interfaz_lenguaje}
+\end{figure}
+
+\paragraph{Exportación de resultados}
+
+La interfaz incorpora opciones para exportar
+las mediciones del prototipo y los resultados
+del procesamiento del lenguaje de control.
+
+Los resultados de la supervisión pueden
+exportarse mediante archivos CSV,
+resúmenes de las mediciones y capturas
+de la interfaz y de los gráficos.
+
+Asimismo, los resultados del procesamiento
+del lenguaje pueden conservarse mediante
+archivos de texto que contienen el
+código fuente, los análisis realizados
+y los mensajes de ejecución.
+
+Estas funcionalidades facilitan la
+organización de las evidencias
+experimentales y permiten consultar
+los resultados después de finalizar
+cada ensayo.
+
+La separación de las funcionalidades
+en tres pestañas permite distinguir
+la supervisión del montaje electrónico,
+la interpretación gráfica de las
+mediciones y el procesamiento del
+lenguaje de control, manteniendo
+su integración dentro de una misma
+aplicación.
+
+\subsubsection{Diseño de comunicación Java--Arduino}
+
+La comunicación entre la aplicación Java
+y el Arduino Nano se realiza mediante
+una conexión USB utilizando un enlace
+serial a 9600 baudios, con ocho bits
+de datos, sin paridad y un bit de parada
+(8N1).
+
+El intercambio de información se realiza
+mediante mensajes de texto en formato
+ASCII, cuyos campos se encuentran
+separados por punto y coma. Cada mensaje
+finaliza con un salto de línea.
+
+La comunicación es bidireccional:
+Arduino transmite las mediciones y
+los estados del controlador, mientras
+que la aplicación Java envía las
+instrucciones correspondientes al
+control del riego.
+
+\paragraph{Transmisión de mediciones}
+
+Arduino transmite periódicamente las
+lecturas de los sensores y la información
+relacionada con el funcionamiento
+del prototipo.
+
+El formato establecido para estos
+mensajes es el siguiente:
+
+\begin{lstlisting}[style=riego]
+DATO;humedad;bomba;segundos;
+agua;estado;total_ms
+\end{lstlisting}
+
+Los campos que conforman el mensaje
+se describen en la
+Tabla~\ref{tab:protocolo_datos}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Campos del mensaje de
+    transmisión de datos.}
+    \label{tab:protocolo_datos}
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Campo} &
+        \textbf{Descripción} \\
+        \midrule
+
+        DATO &
+        Identificador del tipo de
+        mensaje. \\
+
+        humedad &
+        Índice relativo de humedad
+        entre 0 y 100\%. \\
+
+        bomba &
+        Estado lógico de activación:
+        0 para apagada y 1 para
+        encendida. \\
+
+        segundos &
+        Tiempo del ciclo actual o
+        del último ciclo finalizado,
+        expresado en segundos enteros. \\
+
+        agua &
+        Lectura analógica promedio
+        del sensor de nivel de agua. \\
+
+        estado &
+        Estado actual del controlador. \\
+
+        total\_ms &
+        Tiempo acumulado de activación
+        de la minibomba, expresado
+        en milisegundos. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+El campo correspondiente al estado
+del controlador puede contener uno
+de los siguientes valores:
+
+\begin{itemize}
+
+    \item \texttt{ESPERA}.
+
+    \item \texttt{RIEGO}.
+
+    \item \texttt{TANQUE\_VACIO}.
+
+\end{itemize}
+
+El intervalo de transmisión se establece
+en 200 milisegundos, lo que corresponde
+a una frecuencia nominal de cinco
+mensajes por segundo:
+
+\begin{equation}
+    f=\frac{1}{T}
+     =\frac{1}{0.2}
+     =5\ \text{Hz}.
+\end{equation}
+
+Por ejemplo, un mensaje de datos
+puede presentar la siguiente estructura:
+
+\begin{lstlisting}[style=riego]
+DATO;25;1;3;680;RIEGO;12500
+\end{lstlisting}
+
+Este mensaje representa una humedad
+relativa del 25\%, una minibomba
+activada, un ciclo de riego de
+tres segundos enteros, una lectura
+analógica de agua de 680 y un
+tiempo acumulado de activación
+de 12.5 segundos.
+
+El tiempo acumulado se contabiliza
+desde el arranque del controlador
+e incluye el tiempo transcurrido
+del ciclo activo, cuando corresponde.
+
+\paragraph{Comandos de control}
+
+La aplicación Java utiliza comandos
+seriales para modificar la configuración
+del controlador y solicitar operaciones
+de riego.
+
+Los comandos reconocidos por Arduino
+se presentan en la
+Tabla~\ref{tab:comandos_seriales}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comandos del protocolo
+    de comunicación serial.}
+    \label{tab:comandos_seriales}
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Comando} &
+        \textbf{Función} \\
+        \midrule
+
+        \texttt{AUTO} &
+        Restablece el funcionamiento
+        automático del controlador. \\
+
+        \texttt{STOP} &
+        Desactiva la minibomba y
+        suspende el control automático. \\
+
+        \texttt{CONFIG;bajo;alto} &
+        Establece los umbrales de
+        humedad y habilita el control
+        mediante reglas. \\
+
+        \texttt{MODO;NORMAL} &
+        Establece un límite de
+        duración de 30 segundos. \\
+
+        \texttt{MODO;SEQUIA} &
+        Establece un límite de
+        duración de 15 segundos. \\
+
+        \texttt{REGAR;segundos} &
+        Solicita un ciclo de riego
+        con una duración máxima
+        expresada en segundos. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+El comando \texttt{CONFIG} permite
+establecer los umbrales definidos
+en el programa de riego. Arduino
+verifica que estos valores cumplan
+la condición:
+
+\begin{equation}
+    0 \leq U_b < U_a \leq 100.
+\end{equation}
+
+Por su parte, el comando
+\texttt{REGAR} admite una duración
+entera comprendida entre 1 y
+30 segundos.
+
+El controlador aplica adicionalmente
+el límite correspondiente al modo
+seleccionado y verifica las condiciones
+locales antes de activar la minibomba.
+
+Los identificadores de las zonas
+y los pines declarados en el lenguaje
+son gestionados por la aplicación
+Java. No se incluyen en los comandos
+seriales, puesto que el controlador
+utiliza una asignación fija de pines
+para la zona física implementada.
+
+\paragraph{Respuestas del controlador}
+
+Arduino informa el resultado del
+procesamiento de los comandos mediante
+mensajes de confirmación o error.
+
+Las confirmaciones utilizan el
+identificador \texttt{ACK}, mientras
+que los rechazos utilizan el
+identificador \texttt{ERROR}.
+
+Los mensajes implementados se
+presentan a continuación:
+
+\begin{lstlisting}[style=riego]
+ACK;AUTO
+ACK;STOP
+ACK;CONFIG
+ACK;MODO
+ACK;REGAR
+ACK;REGAR;CICLO_EXISTENTE
+
+ERROR;REGAR;CONDICIONES_NO_VALIDAS
+ERROR;COMANDO
+\end{lstlisting}
+
+El mensaje \texttt{ACK;REGAR} indica
+que la solicitud fue aceptada y
+que se inició un nuevo ciclo.
+
+Cuando existe un ciclo activo,
+el controlador puede responder con
+\texttt{ACK;REGAR;CICLO\_EXISTENTE},
+sin reiniciar el temporizador ni
+extender la duración del riego.
+
+El mensaje de error por condiciones
+no válidas se genera cuando una
+solicitud de riego no puede ejecutarse
+debido al modo de control, la falta
+de agua o una humedad que no
+justifica el inicio de un nuevo
+ciclo.
+
+El mensaje \texttt{ERROR;COMANDO}
+se utiliza cuando la instrucción
+recibida no corresponde a un comando
+reconocido o presenta parámetros
+fuera de los límites admitidos.
+
+\paragraph{Ejemplo de comunicación}
+
+Para ilustrar el intercambio de
+información, se considera la
+configuración de una zona con
+umbrales de 30\% y 60\%, seguida
+de una solicitud de riego de
+30 segundos en modo normal.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Ejemplo de intercambio
+    de comandos y respuestas.}
+    \label{tab:ejemplo_serial}
+    \begin{tabularx}{\columnwidth}
+    {@{}>{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Java a Arduino} &
+        \textbf{Arduino a Java} \\
+        \midrule
+
+        \texttt{CONFIG;30;60} &
+        \texttt{ACK;CONFIG} \\
+
+        \texttt{MODO;NORMAL} &
+        \texttt{ACK;MODO} \\
+
+        \texttt{REGAR;30} &
+        \texttt{ACK;REGAR} \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+El ejemplo supone que existe
+disponibilidad de agua, que la
+humedad es inferior al umbral bajo
+y que no existe un ciclo activo
+al momento de recibir la solicitud.
+
+\paragraph{Recepción y procesamiento de mensajes}
+
+Arduino utiliza un arreglo de
+64 caracteres para almacenar los
+datos recibidos mediante el puerto
+serial.
+
+El controlador acumula los caracteres
+hasta encontrar un salto de línea,
+momento en el que procesa el
+comando recibido.
+
+Se admiten hasta 63 caracteres
+por mensaje, reservando una posición
+para el carácter de terminación
+de la cadena.
+
+Si un mensaje supera esta capacidad,
+el controlador descarta su contenido
+hasta recibir el siguiente salto
+de línea.
+
+Esta organización permite delimitar
+los comandos y evita que la recepción
+de mensajes demasiado extensos
+sobrepase la capacidad del arreglo.
+
+\paragraph{Independencia del controlador}
+
+La aplicación Java se encarga del
+procesamiento del lenguaje, la
+supervisión de las mediciones y
+la gestión de las solicitudes
+de riego.
+
+Arduino conserva la responsabilidad
+sobre la lectura de los sensores,
+la activación de la minibomba y
+la comprobación de las condiciones
+de funcionamiento.
+
+Por tanto, mientras el controlador
+permanezca alimentado, la interrupción
+de la comunicación serial no impide
+la supervisión local de la humedad
+y de la disponibilidad de agua.
+
+En el control automático, Arduino
+continúa ejecutando las reglas
+de funcionamiento del autómata.
+
+En el control mediante reglas,
+Arduino conserva la supervisión
+de un ciclo activo y comprueba
+su duración máxima, el umbral
+alto de humedad y la disponibilidad
+de agua.
+
+Esta distribución de responsabilidades
+permite que las condiciones de
+detención del riego sean evaluadas
+directamente por el controlador,
+sin depender de una orden adicional
+de la aplicación Java.
+
+\subsubsection{Diseño del registro}
+
+El registro de datos permite conservar
+las mediciones obtenidas durante el
+funcionamiento del prototipo, facilitando
+su posterior análisis y la evaluación
+de los resultados experimentales.
+
+La aplicación Java recibe los mensajes
+enviados por Arduino y organiza la
+información en una tabla de mediciones.
+A cada registro se le asigna la fecha
+y hora de recepción según el reloj
+del equipo en el que se ejecuta
+la aplicación.
+
+\paragraph{Estructura del registro}
+
+Las mediciones pueden exportarse
+mediante archivos CSV, utilizando
+el punto y coma como separador
+de campos.
+
+La estructura del registro se
+presenta en la
+Tabla~\ref{tab:estructura_registro}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Campos del registro
+    de mediciones experimentales.}
+    \label{tab:estructura_registro}
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Campo} &
+        \textbf{Descripción} \\
+        \midrule
+
+        \texttt{fecha\_hora\_pc} &
+        Fecha y hora de recepción
+        de la medición. \\
+
+        \texttt{humedad\_porcentaje} &
+        Índice relativo de humedad
+        del suelo. \\
+
+        \texttt{bomba} &
+        Condición lógica de activación
+        de la minibomba. \\
+
+        \texttt{segundos\_ciclo} &
+        Duración del ciclo actual
+        o del último ciclo finalizado. \\
+
+        \texttt{agua\_adc} &
+        Lectura analógica promedio
+        del sensor de nivel de agua. \\
+
+        \texttt{estado} &
+        Estado del controlador. \\
+
+        \texttt{total\_ms} &
+        Tiempo acumulado de activación
+        de la minibomba en milisegundos. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+El almacenamiento de estas variables
+permite relacionar las condiciones
+de humedad y disponibilidad de agua
+con los estados del controlador
+durante los ensayos.
+
+\paragraph{Procesamiento de las mediciones}
+
+A partir de los registros obtenidos,
+es posible determinar los valores
+mínimos, máximos y promedio de
+las variables medidas.
+
+Para un conjunto de $n$ mediciones
+de humedad, el promedio se calcula
+mediante:
+
+\begin{equation}
+    \overline{H} =
+    \frac{1}{n}\sum_{i=1}^{n}H_i.
+\end{equation}
+
+Donde $H_i$ representa el índice
+relativo de humedad correspondiente
+a la medición $i$.
+
+De manera similar, el promedio
+de las lecturas del sensor de
+nivel de agua se obtiene mediante:
+
+\begin{equation}
+    \overline{A} =
+    \frac{1}{n}\sum_{i=1}^{n}A_i.
+\end{equation}
+
+Donde $A_i$ corresponde a la
+lectura analógica del sensor
+de nivel de agua registrada
+en la medición $i$.
+
+Para determinar el tiempo de
+activación de la minibomba durante
+un intervalo de observación, se
+utiliza la diferencia entre los
+valores acumulados al finalizar
+y al iniciar dicho intervalo:
+
+\begin{equation}
+    t_{\mathrm{riego}} =
+    \frac{T_f-T_i}{1000}.
+\end{equation}
+
+Donde:
+
+\begin{itemize}
+
+    \item $T_i$ es el tiempo acumulado
+    inicial, expresado en milisegundos.
+
+    \item $T_f$ es el tiempo acumulado
+    final, expresado en milisegundos.
+
+    \item $t_{\mathrm{riego}}$ es el
+    tiempo de activación de la
+    minibomba durante el intervalo,
+    expresado en segundos.
+
+\end{itemize}
+
+Este cálculo es aplicable siempre
+que el controlador no se reinicie
+durante el intervalo analizado.
+
+El tiempo de activación de la
+minibomba no debe confundirse con
+la duración total del ensayo,
+puesto que durante la observación
+pueden existir periodos en los
+que el sistema permanece en espera
+o bloqueado por falta de agua.
+
+\paragraph{Registro del volumen de agua}
+
+El prototipo no dispone de un
+caudalímetro que permita determinar
+directamente el volumen de agua
+suministrado durante cada ciclo.
+
+Por esta razón, la cantidad de
+agua utilizada se registra de
+manera aproximada mediante la
+observación del volumen empleado
+durante los ensayos.
+
+Si se dispone de una medición
+previa del caudal efectivo del
+montaje, el volumen suministrado
+puede estimarse mediante:
+
+\begin{equation}
+    V \approx Q\,t_{\mathrm{riego}}.
+\end{equation}
+
+Donde:
+
+\begin{itemize}
+
+    \item $V$ es el volumen estimado
+    de agua, expresado en litros.
+
+    \item $Q$ es el caudal efectivo
+    promedio, expresado en litros
+    por segundo.
+
+    \item $t_{\mathrm{riego}}$ es el
+    tiempo de activación de la
+    minibomba, expresado en segundos.
+
+\end{itemize}
+
+Sin embargo, debido a que no se
+realizó una calibración del caudal
+efectivo de la minibomba, esta
+expresión no se utiliza para
+determinar el consumo de agua
+en los ensayos realizados.
+
+El caudal nominal indicado por
+el fabricante no necesariamente
+coincide con el caudal obtenido
+en las condiciones reales del
+montaje.
+
+\paragraph{Registro de las pruebas del lenguaje}
+
+Además de las mediciones del
+prototipo, la aplicación permite
+conservar los resultados obtenidos
+durante el procesamiento de los
+programas de riego.
+
+La información comprende el código
+fuente, los resultados de los
+análisis léxico, sintáctico y
+semántico, así como los mensajes
+de ejecución disponibles.
+
+Estos registros permiten documentar
+tanto el reconocimiento de programas
+válidos como la detección de
+errores en las diferentes etapas
+del procesamiento del lenguaje.
+
+\paragraph{Organización de las evidencias}
+
+Los archivos de mediciones, los
+resúmenes de resultados, las
+capturas de la interfaz y los
+gráficos constituyen los registros
+digitales de los ensayos.
+
+Esta información complementa las
+evidencias fotográficas obtenidas
+durante las pruebas físicas del
+prototipo.
+
+La conservación de estos registros
+permite relacionar las mediciones
+obtenidas con las condiciones de
+cada ensayo y proporciona una base
+para el análisis y la discusión
+de los resultados.
+
+\subsubsection{Programa de ejemplo}
+
+El siguiente programa ejemplifica
+la utilización del lenguaje de
+control mediante la declaración
+de una zona, la selección de un
+modo de funcionamiento y la
+combinación de una solicitud
+condicional con otra programada.
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,60);
+
+MODO SEQUIA;
+
+SI HUMEDAD(jardin) < 30 ENTONCES
+    REGAR(jardin,1);
+
+PROGRAMAR(jardin,06:00,1);
+\end{lstlisting}
+
+El funcionamiento de cada instrucción
+se describe a continuación:
+
+\begin{enumerate}
+
+    \item \textbf{Declaración de zona.}
+
+    Se declara la zona \texttt{jardin},
+    asignando el pin A0 al sensor
+    de humedad y el pin D7 al
+    módulo relé.
+
+    Los umbrales de humedad se
+    establecen en 30\% y 60\%,
+    respectivamente.
+
+    \item \textbf{Selección del modo.}
+
+    La instrucción \texttt{MODO SEQUIA}
+    establece un límite máximo
+    de 15 segundos para los ciclos
+    de riego solicitados mediante
+    el lenguaje.
+
+    \item \textbf{Solicitud condicional.}
+
+    La instrucción \texttt{SI}
+    evalúa si la humedad de la
+    zona \texttt{jardin} es inferior
+    al 30\%.
+
+    Cuando se cumple esta condición,
+    se procesa la instrucción
+    \texttt{REGAR(jardin,1)}, que
+    solicita un riego de un minuto.
+
+    Debido al modo seleccionado,
+    la duración máxima efectiva
+    del ciclo se limita a
+    15 segundos.
+
+    \item \textbf{Programación horaria.}
+
+    La instrucción
+    \texttt{PROGRAMAR(jardin,06:00,1)}
+    establece una solicitud de
+    riego a las 06:00, con una
+    duración solicitada de un
+    minuto.
+
+    Al procesarse la solicitud,
+    se aplica el límite temporal
+    correspondiente al modo de
+    funcionamiento seleccionado.
+
+\end{enumerate}
+
+En ambos tipos de solicitudes,
+el controlador verifica la
+disponibilidad de agua y la
+humedad del suelo antes de
+activar la minibomba.
+
+La duración efectiva del riego
+puede ser inferior al límite
+establecido si la humedad alcanza
+el umbral alto o se detecta
+falta de agua durante el ciclo.
+
+\paragraph{Comportamiento esperado}
+
+La Tabla~\ref{tab:ejemplo_comportamiento}
+presenta diferentes condiciones
+que pueden producirse durante
+el procesamiento de las
+solicitudes de riego.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comportamiento esperado
+    ante diferentes condiciones
+    iniciales.}
+    \label{tab:ejemplo_comportamiento}
+    \begin{tabularx}{\columnwidth}
+    {@{}cc>{\raggedright\arraybackslash}X@{}}
+        \toprule
+
+        \textbf{Humedad} &
+        \textbf{Agua} &
+        \textbf{Resultado esperado} \\
+
+        \midrule
+
+        20\% & Disponible &
+        Inicio del riego. \\
+
+        30\% & Disponible &
+        No inicia un nuevo ciclo. \\
+
+        45\% & Disponible &
+        No inicia un nuevo ciclo. \\
+
+        60\% & Disponible &
+        No inicia un nuevo ciclo. \\
+
+        10\% & No disponible &
+        Bloqueo del riego. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Los resultados presentados en
+la tabla corresponden a condiciones
+teóricas de funcionamiento,
+considerando que no existe
+un ciclo de riego activo.
+
+El programa permite ilustrar
+la integración de los analizadores
+léxico, sintáctico y semántico
+con el intérprete y el controlador
+electrónico.
+
+Mientras los analizadores verifican
+la validez del programa, el
+intérprete procesa las instrucciones
+y Arduino determina si existen
+las condiciones necesarias para
+ejecutar las solicitudes.
+
+De esta manera, el lenguaje
+proporciona un mecanismo para
+configurar y controlar el
+prototipo mediante instrucciones
+específicas del dominio del riego.
+
+\subsection{Implementación}
+
+La implementación del sistema se realizó a partir de los
+componentes electrónicos y los módulos de software
+establecidos durante la etapa de diseño.
+
+El desarrollo comprendió el montaje del prototipo
+electrónico, la programación del controlador, la
+construcción de los analizadores del lenguaje de riego,
+la implementación del intérprete y el desarrollo de una
+aplicación Java para la supervisión y el control del
+sistema.
+
+Posteriormente, se integraron estos elementos mediante
+la comunicación serial, permitiendo el intercambio de
+información entre el prototipo y la aplicación.
+
+\subsubsection{Implementación del prototipo electrónico}
+
+El montaje del prototipo se realizó sobre una protoboard,
+utilizando un Arduino Nano como controlador principal
+y un Arduino Uno como fuente de alimentación para la
+minibomba de agua.
+
+Los componentes se conectaron de acuerdo con el esquema
+presentado en la Fig.~\ref{fig:circuito}.
+
+El proceso de implementación comprendió las siguientes
+etapas:
+
+\begin{enumerate}
+
+    \item \textbf{Montaje de los sensores.}
+
+    Se conectó el sensor de humedad FC-28 a su módulo
+    de acondicionamiento LM393, cuya salida analógica
+    se conectó al pin A0 del Arduino Nano.
+
+    Asimismo, se conectó la salida analógica del sensor
+    de nivel de agua HW-038 al pin A1.
+
+    Ambos sensores recibieron alimentación desde el
+    Arduino Nano.
+
+    \item \textbf{Montaje del módulo relé.}
+
+    Se conectó la entrada de control del módulo relé
+    al pin digital D7 del Arduino Nano.
+
+    El módulo recibió alimentación desde el mismo
+    controlador y se utilizó su configuración de
+    activación en nivel lógico bajo.
+
+    \item \textbf{Conexión de la minibomba.}
+
+    La minibomba se conectó al circuito de alimentación
+    proporcionado por el Arduino Uno, utilizando los
+    contactos común y normalmente abierto del módulo
+    relé.
+
+    Se incorporó un diodo 1N4007 en paralelo con la
+    minibomba, polarizado inversamente durante su
+    funcionamiento normal, como elemento de protección
+    frente a los transitorios producidos por la carga
+    inductiva.
+
+    \item \textbf{Distribución de la alimentación.}
+
+    Los rieles inferiores de la protoboard se destinaron
+    a la alimentación de los sensores y del módulo relé
+    desde el Arduino Nano.
+
+    Los rieles superiores se utilizaron para el circuito
+    de alimentación de la minibomba desde el Arduino Uno.
+
+    \item \textbf{Montaje del sistema hidráulico.}
+
+    La minibomba sumergible se colocó dentro de un
+    recipiente utilizado como depósito de agua.
+
+    Se conectó una manguera a la salida de la minibomba
+    para conducir el agua hacia la zona de riego.
+
+    El sensor de nivel de agua se colocó en el depósito,
+    mientras que el sensor de humedad se ubicó en el
+    suelo de la zona evaluada.
+
+\end{enumerate}
+
+El montaje corresponde a un prototipo de una sola zona
+de riego, destinado a evaluar el funcionamiento del
+controlador y su integración con el lenguaje desarrollado.
+
+Para una implementación de mayor escala, sería necesario
+utilizar una fuente de alimentación dimensionada según
+la corriente requerida por las bombas y los demás
+actuadores empleados.
+
+Las evidencias fotográficas del montaje y de su utilización
+durante las pruebas experimentales se presentan en los
+anexos.
+
+
+\subsubsection{Programación del controlador Arduino}
+
+La programación del Arduino Nano se desarrolló utilizando
+el lenguaje C++ y las funciones proporcionadas por la
+plataforma Arduino.
+
+El programa se organizó en funciones destinadas a la
+adquisición de datos, el control de la minibomba, el
+procesamiento de comandos seriales y la ejecución de
+las reglas de funcionamiento del autómata.
+
+La Tabla~\ref{tab:funciones_arduino} presenta las
+principales funciones utilizadas en el controlador.
+
+
+\begin{table}[htbp]
+    \centering
+    \caption{Funciones principales del controlador Arduino.}
+    \label{tab:funciones_arduino}
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Función} &
+        \textbf{Responsabilidad} \\
+        \midrule
+
+        \texttt{setup()} &
+        Inicialización de los pines, la comunicación
+        serial y las lecturas de los sensores. \\
+
+        \texttt{loop()} &
+        Ejecución continua de las reglas de control. \\
+
+        \texttt{leerHumedad()} &
+        Adquisición y conversión de la lectura de
+        humedad del suelo. \\
+
+        \texttt{leerAgua()} &
+        Adquisición de las lecturas del sensor de
+        nivel y determinación de la disponibilidad
+        de agua. \\
+
+        \texttt{encender()} &
+        Activación de la minibomba e inicialización
+        del tiempo del ciclo. \\
+
+        \texttt{apagar()} &
+        Desactivación de la minibomba y actualización
+        de los tiempos de riego. \\
+
+        \texttt{recibir()} &
+        Recepción y delimitación de los comandos
+        seriales. \\
+
+        \texttt{comando()} &
+        Interpretación y validación de los comandos
+        recibidos desde Java. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\paragraph{Inicialización del controlador}
+
+Durante el arranque del sistema se establece el pin D7
+en nivel lógico alto, manteniendo desactivado el módulo
+relé.
+
+Posteriormente, se configura dicho pin como salida,
+se inicializa la comunicación serial a 9600 baudios
+y se realizan las primeras lecturas de los sensores.
+
+El fragmento correspondiente a la inicialización del
+controlador es el siguiente:
+
+\begin{lstlisting}[language=C++,style=riego]
+void setup() {
+    digitalWrite(BOMBA, HIGH);
+    pinMode(BOMBA, OUTPUT);
+
+    Serial.begin(9600);
+
+    leerHumedad();
+    leerAgua();
+}
+\end{lstlisting}
+
+El controlador inicia con el funcionamiento automático
+habilitado. La activación posterior de la minibomba
+depende de las condiciones evaluadas en el bucle
+principal.
+
+\paragraph{Adquisición de las mediciones}
+
+La función \texttt{leerHumedad()} utiliza la entrada
+analógica A0 para obtener la lectura del sensor FC-28.
+
+Mediante la función \texttt{map()} se transforma la
+lectura analógica en un índice relativo de humedad,
+utilizando los valores de calibración establecidos
+durante el diseño.
+
+\begin{lstlisting}[language=C++,style=riego]
+void leerHumedad() {
+    int lectura =
+        analogRead(SENSOR_HUMEDAD);
+
+    long porcentaje = map(
+        lectura,
+        LECTURA_SECO,
+        LECTURA_MOJADO,
+        0,
+        100
+    );
+
+    humedad = constrain(
+        porcentaje, 0, 100
+    );
+}
+\end{lstlisting}
+
+La función \texttt{constrain()} limita el resultado
+al intervalo comprendido entre 0 y 100, evitando
+que se transmitan valores fuera del rango establecido.
+
+Para el sensor de nivel de agua se realiza el promedio
+de veinte lecturas consecutivas. El resultado se
+compara con los umbrales de disponibilidad de agua.
+
+\begin{lstlisting}[language=C++,style=riego]
+void leerAgua() {
+    long suma = 0;
+
+    for (int i = 0; i < 20; i++) {
+        suma += analogRead(SENSOR_AGUA);
+    }
+
+    agua = suma / 20;
+
+    if (agua < UMBRAL_AGUA_VACIO) {
+        aguaDisponible = false;
+    }
+    else if (
+        agua >= UMBRAL_AGUA_PRESENTE
+    ) {
+        aguaDisponible = true;
+    }
+}
+\end{lstlisting}
+
+Cuando la lectura se encuentra entre ambos umbrales,
+se conserva el valor anterior de la variable
+\texttt{aguaDisponible}.
+
+\paragraph{Representación de los estados}
+
+Los estados definidos en el modelo del autómata se
+representaron mediante un tipo enumerado.
+
+\begin{lstlisting}[language=C++,style=riego]
+enum Estado {
+    ESPERA,
+    RIEGO,
+    TANQUE_VACIO
+};
+
+Estado estado = ESPERA;
+\end{lstlisting}
+
+Esta representación permite identificar explícitamente
+el estado del controlador durante la ejecución del
+programa.
+
+La activación y desactivación de la minibomba se
+centralizaron en las funciones \texttt{encender()}
+y \texttt{apagar()}, respectivamente.
+
+Estas funciones actualizan la salida digital,
+el estado lógico de la minibomba, el estado del
+controlador y las variables temporales asociadas
+al ciclo de riego.
+
+\paragraph{Implementación del funcionamiento automático}
+
+El funcionamiento automático se implementó mediante
+condiciones que representan las transiciones del
+autómata definido durante la etapa de diseño.
+
+Los umbrales de humedad establecidos en la configuración
+actual son los siguientes:
+
+\begin{lstlisting}[language=C++,style=riego]
+int bajo = 30;
+int alto = 60;
+\end{lstlisting}
+
+Cuando existe disponibilidad de agua, el controlador
+evalúa las condiciones de activación y desactivación
+de la minibomba.
+
+\begin{lstlisting}[language=C++,style=riego]
+if (automatico && aguaDisponible) {
+
+    if (!bomba && humedad < bajo) {
+        encender();
+    }
+
+    else if (
+        bomba && humedad >= alto
+    ) {
+        apagar();
+    }
+}
+\end{lstlisting}
+
+La primera condición permite iniciar un ciclo cuando
+la humedad es inferior al umbral bajo.
+
+La segunda condición permite finalizar un ciclo activo
+cuando la humedad alcanza o supera el umbral alto.
+
+En los valores intermedios se conserva la condición
+anterior de la minibomba, implementando el comportamiento
+con histéresis.
+
+\paragraph{Protección por falta de agua}
+
+La disponibilidad de agua se verifica antes de ejecutar
+las reglas de control automático.
+
+El fragmento correspondiente es el siguiente:
+
+\begin{lstlisting}[language=C++,style=riego]
+leerAgua();
+
+if (!aguaDisponible) {
+    apagar();
+    estado = TANQUE_VACIO;
+}
+else if (estado == TANQUE_VACIO) {
+    estado = ESPERA;
+}
+\end{lstlisting}
+
+Cuando se detecta falta de agua, la minibomba se
+desactiva y el controlador adopta el estado
+\texttt{TANQUE\_VACIO}.
+
+Una vez recuperada la disponibilidad de agua, el
+controlador retorna al estado de espera y continúa
+evaluando las condiciones correspondientes al modo
+de funcionamiento seleccionado.
+
+\paragraph{Implementación de los temporizadores}
+
+La gestión de los tiempos de riego se realizó mediante
+la función \texttt{millis()}, que proporciona el tiempo
+transcurrido desde el arranque del microcontrolador
+en milisegundos.
+
+Al iniciar un ciclo se almacena el instante de
+activación de la minibomba. La duración transcurrida
+se obtiene mediante la diferencia entre el instante
+actual y el instante inicial.
+
+\begin{equation}
+    t_c = t_{\mathrm{actual}} - t_{\mathrm{inicio}}.
+\end{equation}
+
+Cuando se utiliza el control mediante reglas, el
+programa comprueba si se alcanzó la duración máxima
+autorizada para el ciclo.
+
+\begin{lstlisting}[language=C++,style=riego]
+if (!automatico && bomba) {
+
+    if (millis() - inicio >= duracion) {
+        apagar();
+    }
+}
+\end{lstlisting}
+
+La utilización de este mecanismo permite gestionar
+la duración del riego sin introducir una espera
+bloqueante mediante la función \texttt{delay()}.
+
+De esta manera, el controlador puede continuar
+realizando lecturas y procesando comandos durante
+un ciclo activo.
+
+El funcionamiento automático no utiliza este límite
+temporal, debido a que su finalización depende de
+la humedad y de la disponibilidad de agua.
+
+\paragraph{Procesamiento de comandos}
+
+La recepción de instrucciones procedentes de Java
+se implementó mediante las funciones
+\texttt{recibir()} y \texttt{comando()}.
+
+La primera acumula los caracteres recibidos hasta
+completar una línea, mientras que la segunda identifica
+el comando y verifica sus parámetros.
+
+Los comandos implementados corresponden al protocolo
+presentado en la Tabla~\ref{tab:comandos_seriales}.
+
+En particular, el comando \texttt{CONFIG} permite
+establecer los umbrales de humedad definidos en
+el lenguaje y habilitar el control mediante reglas.
+
+El comando \texttt{AUTO} permite recuperar el
+funcionamiento automático con los umbrales
+predeterminados de 30\% y 60\%.
+
+El comando \texttt{REGAR} solicita la activación
+de la minibomba durante un intervalo determinado.
+
+Antes de aceptar esta solicitud, el controlador
+actualiza las lecturas de los sensores y verifica
+las condiciones de funcionamiento.
+
+La duración autorizada se obtiene mediante:
+
+\begin{lstlisting}[language=C++,style=riego]
+duracion = min(
+    (unsigned long)a * 1000UL,
+    maxModo
+);
+\end{lstlisting}
+
+Donde la variable \texttt{a} representa la duración
+recibida en segundos y \texttt{maxModo} contiene
+el límite temporal correspondiente al modo seleccionado,
+expresado en milisegundos.
+
+\paragraph{Transmisión de las mediciones}
+
+El envío de información hacia Java se realiza con
+un intervalo nominal de 200 milisegundos.
+
+Para gestionar este intervalo se utiliza la diferencia
+entre el tiempo actual y el instante de la última
+transmisión.
+
+\begin{lstlisting}[language=C++,style=riego]
+unsigned long ahora = millis();
+
+if (ahora - ultima < INTERVALO) {
+    return;
+}
+
+ultima = ahora;
+\end{lstlisting}
+
+Después de actualizar la humedad y evaluar las reglas
+de funcionamiento, Arduino transmite los campos
+establecidos en el protocolo de comunicación.
+
+El programa conserva también el tiempo acumulado
+de activación de la minibomba, permitiendo determinar
+la duración de los periodos de riego registrados
+durante los ensayos.
+
+
+\subsubsection{Implementación de los analizadores del lenguaje}
+
+El lenguaje de control se implementó utilizando Java
+como lenguaje de programación, JFlex para la generación
+del analizador léxico y Java CUP para la generación
+del analizador sintáctico.
+
+El desarrollo de estos componentes se realizó en
+el entorno de desarrollo NetBeans, integrando las
+dependencias del proyecto mediante Maven.
+
+El procesamiento de un programa se organiza en
+tres etapas principales: análisis léxico, análisis
+sintáctico y análisis semántico.
+
+\paragraph{Implementación del analizador léxico}
+
+El analizador léxico se construyó a partir de las
+expresiones regulares y las reglas de reconocimiento
+establecidas durante el diseño del lenguaje.
+
+La especificación elaborada para JFlex contiene
+las definiciones de identificadores, números,
+pines analógicos, pines digitales, horarios,
+palabras reservadas, operadores y delimitadores.
+
+A partir de esta especificación se genera la clase
+\texttt{Lexer.java}, encargada de recorrer el
+código fuente y reconocer los componentes léxicos.
+
+Cada componente reconocido se asocia con su
+categoría correspondiente y con la información
+necesaria para su procesamiento posterior.
+
+Por ejemplo, para la instrucción:
+
+\begin{lstlisting}[style=riego]
+REGAR(jardin,1);
+\end{lstlisting}
+
+El analizador identifica la palabra reservada
+\texttt{REGAR}, el identificador de zona, el
+valor numérico y los delimitadores correspondientes.
+
+La información obtenida se utiliza tanto para el
+análisis sintáctico como para la presentación de
+los resultados en la interfaz de usuario.
+
+Cuando se encuentra un carácter que no pertenece
+a los componentes definidos por el lenguaje, se
+genera un mensaje de error que permite identificar
+su ubicación dentro del programa.
+
+\paragraph{Implementación del analizador sintáctico}
+
+El analizador sintáctico se implementó mediante
+Java CUP, utilizando la gramática libre de contexto
+definida durante el diseño.
+
+La especificación sintáctica contiene los símbolos
+terminales, los símbolos no terminales y las
+producciones necesarias para reconocer las
+instrucciones del lenguaje.
+
+Java CUP genera las clases
+\texttt{ParserRiego.java} y \texttt{sym.java},
+que permiten integrar el reconocimiento sintáctico
+con los componentes léxicos obtenidos mediante JFlex.
+
+El analizador verifica que las instrucciones
+presenten una estructura compatible con las
+producciones de la gramática.
+
+Por ejemplo, una declaración de zona debe contener
+un identificador, la asignación del sensor,
+la asignación del relé, los umbrales de humedad
+y el delimitador de finalización correspondiente.
+
+La ausencia de alguno de estos elementos puede
+producir un error sintáctico, incluso cuando todos
+los componentes léxicos hayan sido reconocidos
+correctamente.
+
+La gramática distingue las sentencias abiertas
+y cerradas para resolver la asociación de la
+cláusula \texttt{SINO} en instrucciones
+condicionales anidadas.
+
+\paragraph{Implementación del análisis semántico}
+
+El análisis semántico se implementó en Java para
+comprobar restricciones que no pueden determinarse
+únicamente mediante el reconocimiento léxico y
+sintáctico.
+
+Entre las verificaciones realizadas se encuentran
+la declaración previa de las zonas, la validez
+de los umbrales, la compatibilidad de los pines
+y la utilización de las instrucciones dentro de
+los niveles permitidos del programa.
+
+Por ejemplo, la siguiente declaración presenta
+una estructura sintácticamente válida:
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(60,30);
+\end{lstlisting}
+
+Sin embargo, debe rechazarse durante el análisis
+semántico, debido a que el umbral bajo es mayor
+que el umbral alto.
+
+De manera similar, una instrucción de riego
+dirigida a una zona que no ha sido declarada
+debe rechazarse antes de su ejecución.
+
+La separación de estas etapas permite distinguir
+los errores asociados con los componentes del
+lenguaje, la estructura de las instrucciones
+y las restricciones de significado.
+
+\paragraph{Representación interna del programa}
+
+Las instrucciones reconocidas se representan
+mediante objetos Java que contienen la información
+necesaria para su validación e interpretación.
+
+La Tabla~\ref{tab:clases_lenguaje} presenta las
+principales clases relacionadas con la
+representación del programa.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Clases de representación del lenguaje.}
+    \label{tab:clases_lenguaje}
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Clase} &
+        \textbf{Responsabilidad} \\
+        \midrule
+
+        \texttt{Programa} &
+        Representación del conjunto de instrucciones. \\
+
+        \texttt{Sentencia} &
+        Abstracción de las instrucciones del lenguaje. \\
+
+        \texttt{DeclaracionZona} &
+        Representación de la configuración de una zona. \\
+
+        \texttt{CambioModo} &
+        Representación del modo de funcionamiento. \\
+
+        \texttt{OrdenRiego} &
+        Representación de una solicitud de riego. \\
+
+        \texttt{Programacion} &
+        Representación de una solicitud horaria. \\
+
+        \texttt{Condicional} &
+        Representación de una instrucción condicional. \\
+
+        \texttt{CondicionHumedad} &
+        Representación de una comparación de humedad. \\
+
+        \texttt{OperadorComparacion} &
+        Representación de los operadores relacionales. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Esta organización permite separar el reconocimiento
+de las instrucciones de las operaciones necesarias
+para su ejecución.
+
+
+\subsubsection{Implementación del intérprete}
+
+El intérprete se encarga de procesar las instrucciones
+del programa después de que estas hayan superado
+las etapas de análisis.
+
+Su función consiste en relacionar las instrucciones
+del lenguaje con las operaciones que pueden
+realizarse mediante el controlador Arduino.
+
+\paragraph{Procesamiento de las declaraciones}
+
+Las declaraciones de zona proporcionan el
+identificador, los pines y los umbrales de
+humedad utilizados durante la interpretación
+del programa.
+
+Debido a que el prototipo dispone de una sola
+zona física, la configuración transmitida hacia
+Arduino contiene los umbrales de humedad.
+
+Por ejemplo, la declaración:
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,60);
+\end{lstlisting}
+
+Se relaciona con el siguiente comando serial:
+
+\begin{lstlisting}[style=riego]
+CONFIG;30;60
+\end{lstlisting}
+
+Arduino recibe los parámetros, verifica su
+validez y actualiza los umbrales utilizados
+durante el control mediante reglas.
+
+\paragraph{Procesamiento de los modos de funcionamiento}
+
+Las instrucciones de selección de modo permiten
+establecer los límites temporales correspondientes
+a las solicitudes de riego.
+
+La instrucción:
+
+\begin{lstlisting}[style=riego]
+MODO NORMAL;
+\end{lstlisting}
+
+Se relaciona con el comando:
+
+\begin{lstlisting}[style=riego]
+MODO;NORMAL
+\end{lstlisting}
+
+De manera equivalente, la instrucción:
+
+\begin{lstlisting}[style=riego]
+MODO SEQUIA;
+\end{lstlisting}
+
+Se relaciona con el comando:
+
+\begin{lstlisting}[style=riego]
+MODO;SEQUIA
+\end{lstlisting}
+
+Los límites establecidos son de 30 segundos
+para el modo normal y 15 segundos para el
+modo sequía.
+
+Estos límites corresponden al funcionamiento
+experimental del prototipo y no representan
+tiempos universales de riego para cualquier
+tipo de suelo o vegetación.
+
+\paragraph{Procesamiento de las solicitudes de riego}
+
+Las instrucciones \texttt{REGAR} contienen el
+identificador de la zona y la duración solicitada
+en minutos.
+
+Para su comunicación con Arduino, la duración
+se expresa en segundos y se considera el límite
+temporal correspondiente al modo seleccionado.
+
+La duración máxima autorizada se representa
+mediante:
+
+\begin{equation}
+    t_{\mathrm{aut}} =
+    \min(60t_s,L_m).
+\end{equation}
+
+Donde $t_s$ representa la duración solicitada
+en minutos y $L_m$ representa el límite
+temporal del modo, expresado en segundos.
+
+Por ejemplo, la instrucción:
+
+\begin{lstlisting}[style=riego]
+REGAR(jardin,1);
+\end{lstlisting}
+
+Representa una solicitud de un minuto.
+
+Sin embargo, su duración máxima efectiva
+corresponde a 30 segundos en modo normal
+o 15 segundos en modo sequía.
+
+La aceptación de la solicitud no depende
+exclusivamente de su validez dentro del
+lenguaje. Arduino realiza una comprobación
+adicional de las condiciones físicas antes
+de iniciar el ciclo.
+
+\paragraph{Evaluación de instrucciones condicionales}
+
+Las instrucciones condicionales permiten
+seleccionar las operaciones que se procesarán
+según la humedad registrada.
+
+El intérprete obtiene la lectura de humedad
+y realiza la comparación indicada por el
+operador correspondiente.
+
+Por ejemplo:
+
+\begin{lstlisting}[style=riego]
+SI HUMEDAD(jardin) < 30 ENTONCES
+    REGAR(jardin,1);
+SINO
+    REGAR(jardin,2);
+\end{lstlisting}
+
+Si la comparación resulta verdadera, se
+procesa la instrucción asociada con
+\texttt{ENTONCES}.
+
+En caso contrario, se procesa la instrucción
+asociada con \texttt{SINO}, cuando esta
+se encuentra presente.
+
+El procesamiento de una rama condicional
+no garantiza la activación de la minibomba,
+puesto que las solicitudes permanecen sujetas
+a las restricciones del controlador.
+
+\paragraph{Procesamiento de las instrucciones programadas}
+
+La instrucción \texttt{PROGRAMAR} permite
+establecer solicitudes asociadas con una
+hora determinada.
+
+Por ejemplo:
+
+\begin{lstlisting}[style=riego]
+PROGRAMAR(jardin,06:00,1);
+\end{lstlisting}
+
+La gestión de los horarios se realiza desde
+la aplicación Java utilizando el reloj del
+equipo.
+
+Cuando se alcanza el horario establecido,
+se procesa la solicitud correspondiente
+y se aplican las restricciones del modo
+seleccionado.
+
+La ejecución de estas solicitudes requiere
+que la aplicación permanezca en funcionamiento
+y que exista comunicación con Arduino.
+
+El prototipo no incorpora un módulo de
+reloj en tiempo real que permita conservar
+y gestionar de manera independiente los
+horarios programados desde el microcontrolador.
+
+
+\subsubsection{Implementación de la aplicación Java}
+
+La aplicación de escritorio se desarrolló
+mediante Java Swing, organizando sus componentes
+en una interfaz que integra las funciones
+de supervisión, visualización y procesamiento
+del lenguaje de riego.
+
+La clase \texttt{FrmRiego.java} contiene los
+componentes principales de la interfaz y
+permite acceder a las diferentes funciones
+del sistema.
+
+La aplicación se organizó en tres pestañas:
+
+\begin{itemize}
+
+    \item \textbf{Monitor Arduino:} permite
+    establecer la comunicación con el controlador,
+    visualizar las mediciones, consultar el estado
+    de la minibomba y observar los registros
+    recibidos.
+
+    \item \textbf{Gráficos:} permite visualizar
+    el comportamiento temporal de la humedad,
+    las lecturas del sensor de nivel de agua
+    y los tiempos de riego.
+
+    \item \textbf{Lenguaje de riego:} permite
+    introducir programas, realizar los análisis
+    correspondientes y procesar las instrucciones
+    válidas.
+
+\end{itemize}
+
+Las interfaces implementadas se presentan
+en las figuras correspondientes a la
+subsección de diseño de la interfaz de usuario.
+
+\paragraph{Comunicación serial}
+
+La comunicación entre Java y Arduino se
+implementó utilizando la biblioteca
+\texttt{jSerialComm}.
+
+Esta biblioteca permite identificar los
+puertos seriales disponibles, establecer
+la conexión con el controlador y realizar
+el intercambio de información.
+
+La clase \texttt{ConexionArduino.java}
+forma parte de los componentes encargados
+de la comunicación con el dispositivo.
+
+La configuración de la conexión utiliza
+la velocidad de 9600 baudios establecida
+en el programa Arduino.
+
+Una vez establecida la comunicación,
+la aplicación puede recibir las mediciones
+transmitidas por el controlador y enviar
+los comandos correspondientes a las
+operaciones solicitadas.
+
+\paragraph{Procesamiento de las mediciones recibidas}
+
+Los mensajes de datos se interpretan de
+acuerdo con el protocolo establecido
+durante la etapa de diseño.
+
+Los campos recibidos permiten actualizar
+la información presentada en la interfaz,
+incluyendo la humedad del suelo, la lectura
+del sensor de agua, el estado del controlador,
+la condición de activación de la minibomba
+y los tiempos de riego.
+
+Las mediciones se incorporan al registro
+de datos para su posterior visualización
+y exportación.
+
+Los mensajes de confirmación y error
+se distinguen de los mensajes de mediciones,
+permitiendo consultar el resultado del
+procesamiento de las instrucciones.
+
+\paragraph{Visualización de los gráficos}
+
+Los gráficos se construyen a partir de
+las mediciones recibidas durante el
+funcionamiento del prototipo.
+
+Los gráficos se construyen a partir de las
+mediciones recibidas mediante la comunicación
+serial y complementan la tabla de registros
+para facilitar el análisis experimental.
+
+Estas representaciones complementan la
+tabla de mediciones y facilitan la
+interpretación de los resultados.
+
+\paragraph{Exportación de resultados}
+
+Las funciones de exportación implementadas
+permitieron conservar los registros experimentales
+de acuerdo con la estructura establecida durante
+la etapa de diseño.
+
+La exportación de las mediciones comprende
+los registros en formato CSV, los resúmenes
+de resultados y las capturas de las
+representaciones gráficas.
+
+Asimismo, se pueden conservar los
+resultados asociados con el procesamiento
+del lenguaje, incluyendo el código fuente,
+los análisis léxico, sintáctico y semántico,
+y los mensajes de ejecución disponibles.
+
+La información exportada se utiliza como
+evidencia del funcionamiento del prototipo
+y como fuente de datos para el análisis
+experimental.
+
+
+\subsubsection{Integración del sistema}
+
+La integración del sistema consistió en
+establecer la comunicación entre los
+componentes electrónicos y los módulos
+de software desarrollados.
+
+El funcionamiento integrado puede
+describirse mediante dos procesos
+complementarios.
+
+El primero corresponde a la adquisición
+y supervisión de las mediciones:
+
+\begin{enumerate}
+
+    \item Los sensores proporcionan las
+    lecturas analógicas al Arduino Nano.
+
+    \item El controlador procesa las
+    mediciones y evalúa las condiciones
+    de funcionamiento.
+
+    \item Arduino transmite los datos
+    mediante el puerto serial.
+
+    \item La aplicación Java recibe
+    las mediciones y actualiza la
+    información presentada al usuario.
+
+    \item Los datos se incorporan al
+    registro para su posterior análisis
+    y exportación.
+
+\end{enumerate}
+
+El segundo corresponde al procesamiento
+de los programas de riego:
+
+\begin{enumerate}
+
+    \item El usuario introduce un
+    programa mediante la interfaz.
+
+    \item El analizador léxico reconoce
+    los componentes del lenguaje.
+
+    \item El analizador sintáctico
+    verifica la estructura del programa.
+
+    \item El análisis semántico comprueba
+    las restricciones establecidas.
+
+    \item El intérprete procesa las
+    instrucciones válidas y genera
+    las operaciones correspondientes.
+
+    \item Los comandos se transmiten
+    hacia Arduino mediante la conexión
+    serial.
+
+    \item Arduino verifica las condiciones
+    físicas y determina si corresponde
+    ejecutar la solicitud.
+
+    \item El controlador transmite
+    las respuestas y las mediciones
+    correspondientes a su funcionamiento.
+
+\end{enumerate}
+
+La integración mantiene una separación
+entre las responsabilidades del software
+y las del controlador electrónico.
+
+La aplicación Java se encarga del
+procesamiento del lenguaje, la gestión
+de las solicitudes y la supervisión
+de las mediciones.
+
+Arduino conserva el control directo
+de los sensores y de la minibomba,
+así como la comprobación de las
+condiciones necesarias para el
+funcionamiento del prototipo.
+
+Esta distribución permite utilizar
+el sistema tanto mediante el
+funcionamiento automático como
+mediante las instrucciones del
+lenguaje de control desarrollado.
+
+Una vez integrados los componentes,
+se procedió a realizar las pruebas
+destinadas a evaluar el comportamiento
+del prototipo electrónico y el
+procesamiento de los programas
+de riego.
+
+\subsection{Pruebas}
+
+Las pruebas se realizaron con la finalidad de evaluar
+el funcionamiento del prototipo electrónico, la
+respuesta del controlador ante diferentes condiciones
+de humedad y disponibilidad de agua, y el procesamiento
+de las instrucciones del lenguaje desarrollado.
+
+Asimismo, se realizaron ensayos en las áreas verdes
+de la Universidad Nacional de Trujillo y una comparación
+exploratoria entre el riego manual y el automatizado.
+
+Durante las pruebas se utilizaron las mediciones
+registradas por la aplicación Java, los mensajes
+del controlador, los resultados de los analizadores
+y las evidencias fotográficas del prototipo.
+
+Cabe señalar que las pruebas experimentales se
+realizaron utilizando la configuración disponible
+en el momento de su ejecución. Los registros
+obtenidos se conservaron sin modificar sus valores,
+independientemente de las actualizaciones posteriores
+del controlador.
+
+
+\subsubsection{Pruebas del funcionamiento automático}
+
+Las pruebas del funcionamiento automático se
+orientaron a comprobar la respuesta del controlador
+ante diferentes condiciones de humedad del suelo
+y disponibilidad de agua.
+
+Se seleccionaron tres casos representativos,
+correspondientes a los estados definidos en la
+máquina de Moore: \texttt{RIEGO},
+\texttt{ESPERA} y \texttt{TANQUE\_VACIO}.
+
+\paragraph{Procedimiento experimental}
+
+El procedimiento utilizado comprendió las siguientes
+actividades:
+
+\begin{enumerate}
+
+    \item Conectar el Arduino Nano a la computadora
+    y establecer la comunicación con la aplicación
+    Java.
+
+    \item Colocar el sensor de humedad en el suelo
+    y el sensor de nivel de agua en el depósito.
+
+    \item Habilitar el funcionamiento automático
+    del controlador.
+
+    \item Generar diferentes condiciones de humedad
+    y disponibilidad de agua.
+
+    \item Observar el estado del controlador y
+    la condición de activación de la minibomba.
+
+    \item Registrar las mediciones obtenidas
+    mediante la aplicación.
+
+    \item Conservar las evidencias correspondientes
+    a las condiciones evaluadas.
+
+\end{enumerate}
+
+Las condiciones seleccionadas para la evaluación
+se presentan en la
+Tabla~\ref{tab:pruebas_automatico}.
+
+
+\begin{table}[htbp]
+    \centering
+    \caption{Pruebas del funcionamiento automático.}
+    \label{tab:pruebas_automatico}
+
+    \begin{tabularx}{\columnwidth}
+    {@{}c>{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X@{}}
+
+        \toprule
+
+        \textbf{Prueba} &
+        \textbf{Condición} &
+        \textbf{Respuesta esperada} \\
+
+        \midrule
+
+        P1 &
+        Humedad inferior al umbral bajo y
+        disponibilidad de agua. &
+        Minibomba encendida.
+        Estado RIEGO. \\
+
+        P2 &
+        Humedad igual o superior al umbral alto
+        y disponibilidad de agua. &
+        Minibomba apagada.
+        Estado ESPERA. \\
+
+        P3 &
+        Falta de agua en el depósito. &
+        Minibomba bloqueada.
+        Estado TANQUE\_VACIO. \\
+
+        \bottomrule
+
+    \end{tabularx}
+\end{table}
+
+\paragraph{Prueba P1: estado de riego}
+
+Esta prueba se realizó bajo condiciones de humedad
+inferiores al umbral bajo y con disponibilidad
+de agua en el depósito.
+
+Se espera que el controlador active la minibomba
+y adopte el estado \texttt{RIEGO}.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_automatico_riego}.
+
+\paragraph{Prueba P2: estado de espera}
+
+Esta prueba se realizó bajo condiciones de humedad
+suficiente según los umbrales establecidos para
+el ensayo, manteniendo la disponibilidad de agua
+en el depósito.
+
+Se espera que la minibomba permanezca desactivada
+y que el controlador se encuentre en el estado
+\texttt{ESPERA}.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_automatico_espera}.
+
+\paragraph{Prueba P3: bloqueo por falta de agua}
+
+Esta prueba se realizó bajo condiciones de falta
+de agua en el depósito.
+
+Se espera que el controlador impida la activación
+de la minibomba o interrumpa su funcionamiento,
+independientemente de la humedad registrada.
+
+El estado correspondiente a esta condición es
+\texttt{TANQUE\_VACIO}.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_automatico_tanque}.
+
+\paragraph{Criterios de evaluación}
+
+Para cada condición se consideraron los siguientes
+criterios:
+
+\begin{itemize}
+
+    \item Correspondencia entre las condiciones
+    registradas y el estado del controlador.
+
+    \item Correspondencia entre el estado del
+    controlador y la condición de activación
+    de la minibomba.
+
+    \item Bloqueo del riego ante la falta de agua.
+
+    \item Recepción y visualización de las
+    mediciones en la aplicación Java.
+
+\end{itemize}
+
+Las pruebas se orientaron a verificar situaciones
+representativas de los tres estados del autómata,
+sin pretender evaluar exhaustivamente todas sus
+transiciones posibles.
+
+Las evidencias seleccionadas del funcionamiento
+automático se presentan en el
+Anexo~\ref{anexo:automatico}.
+
+
+\subsubsection{Pruebas del lenguaje de control}
+
+Las pruebas del lenguaje se realizaron con la
+finalidad de evaluar el reconocimiento de sus
+componentes, la estructura de las instrucciones,
+el cumplimiento de las restricciones semánticas
+y el procesamiento de las solicitudes de riego.
+
+Para ello, se utilizaron programas válidos y
+programas que contenían errores intencionales.
+
+\paragraph{Pruebas con programas válidos}
+
+Se consideraron instrucciones de declaración
+de zonas, selección de modos, solicitudes
+directas, instrucciones condicionales y
+programación horaria.
+
+Los programas empleados durante estas pruebas
+utilizaron los umbrales de 30\% y 35\%,
+correspondientes a la configuración experimental
+anterior a la actualización del umbral alto
+a 60\%.
+
+\textbf{Prueba L1: solicitud directa de riego.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,35);
+
+MODO NORMAL;
+
+REGAR(jardin,1);
+\end{lstlisting}
+
+Esta prueba permite evaluar el reconocimiento
+de una declaración de zona, la selección del
+modo normal y el procesamiento de una solicitud
+directa de riego.
+
+Se espera que el programa supere las tres
+etapas de análisis y que la solicitud sea
+procesada por el controlador.
+
+La activación de la minibomba depende de
+las condiciones físicas registradas.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_l1}.
+
+\textbf{Prueba L2: instrucciones condicionales.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,35);
+
+MODO NORMAL;
+
+SI HUMEDAD(jardin) < 30 ENTONCES
+    REGAR(jardin,1);
+SINO
+    REGAR(jardin,2);
+\end{lstlisting}
+
+Esta prueba permite evaluar el reconocimiento
+de las instrucciones condicionales y la
+selección de la rama correspondiente según
+el valor de humedad.
+
+Se consideraron dos condiciones de evaluación:
+
+\begin{itemize}
+
+    \item Humedad inferior al 30\%, para
+    evaluar la rama correspondiente a
+    \texttt{ENTONCES}.
+
+    \item Humedad igual o superior al 30\%,
+    para evaluar la rama correspondiente a
+    \texttt{SINO}.
+
+\end{itemize}
+
+En ambos casos, el procesamiento de una instrucción
+\texttt{REGAR} permanece sujeto a las condiciones
+de funcionamiento verificadas por Arduino.
+
+Por tanto, la selección de una rama condicional
+no implica necesariamente la activación de la
+minibomba.
+
+Las evidencias correspondientes se presentan en las
+Figs.~\ref{fig:evidencia_l2_si}
+y~\ref{fig:evidencia_l2_sino}.
+
+\textbf{Prueba L3: funcionamiento en modo sequía.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,35);
+
+MODO SEQUIA;
+
+REGAR(jardin,1);
+\end{lstlisting}
+
+Esta prueba permite evaluar la selección del
+modo sequía y la aplicación de su límite
+temporal.
+
+Aunque la duración solicitada corresponde
+a un minuto, el ciclo debe limitarse a
+15 segundos como máximo, siempre que las
+condiciones de humedad y disponibilidad
+de agua permitan mantenerlo activo.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_l3}.
+
+\textbf{Prueba L4: programación horaria.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,35);
+
+MODO NORMAL;
+
+PROGRAMAR(jardin,18:30,1);
+\end{lstlisting}
+
+La hora presentada en este programa es
+referencial y representa la estructura
+de la instrucción utilizada.
+
+Durante la prueba, el horario se estableció
+en función de la hora del equipo, de manera
+que pudiera observarse el procesamiento
+de la solicitud programada.
+
+Se espera que la aplicación conserve la
+solicitud y la procese al alcanzar el
+horario establecido, siempre que permanezca
+en funcionamiento y mantenga la comunicación
+con Arduino.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_l4}.
+
+
+\paragraph{Pruebas con programas incorrectos}
+
+Para evaluar la detección de errores se
+introdujeron modificaciones intencionales
+en los programas de riego.
+
+Estas modificaciones permiten diferenciar
+los errores léxicos, sintácticos y semánticos.
+
+\textbf{Prueba L5: error léxico.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0) RELE(D7) UMBRAL(30,35);
+MODO NORMAL;
+@
+\end{lstlisting}
+
+El carácter \texttt{@} no pertenece a los
+componentes reconocidos por el lenguaje.
+
+Se espera que el analizador léxico detecte
+el carácter no permitido e informe su
+ubicación dentro del código fuente.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_l5}.
+
+\textbf{Prueba L6: error sintáctico.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0) RELE(D7) UMBRAL(30,35)
+MODO NORMAL;
+REGAR(jardin,1);
+\end{lstlisting}
+
+En este programa se omitió el punto y coma
+correspondiente a la declaración de zona.
+
+Aunque los componentes léxicos pertenecen
+al lenguaje, la estructura de la declaración
+no cumple con la producción establecida
+en la gramática.
+
+Se espera que el analizador sintáctico
+detecte el error y que el programa no
+continúe hacia su ejecución.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_l6}.
+
+\textbf{Prueba L7: umbrales incorrectos.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(35,30);
+
+REGAR(jardin,1);
+\end{lstlisting}
+
+La declaración presenta una estructura
+léxica y sintácticamente válida.
+
+Sin embargo, los valores de los umbrales
+no cumplen con la restricción semántica:
+
+\begin{equation}
+    0 \leq U_b < U_a \leq 100.
+\end{equation}
+
+Se espera que el análisis semántico
+rechace la declaración.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_l7}.
+
+\textbf{Prueba L8: utilización de una zona
+no declarada.}
+
+\begin{lstlisting}[style=riego]
+ZONA jardin SENSOR(A0)
+RELE(D7) UMBRAL(30,35);
+
+REGAR(parque,1);
+\end{lstlisting}
+
+En este caso, la instrucción de riego
+hace referencia a la zona \texttt{parque},
+la cual no ha sido declarada previamente.
+
+Se espera que el análisis semántico
+detecte la referencia incorrecta e
+impida la ejecución del programa.
+
+La evidencia correspondiente se presenta en la
+Fig.~\ref{fig:evidencia_l8}.
+
+
+\paragraph{Criterios de evaluación del lenguaje}
+
+Los criterios utilizados para evaluar
+los programas se presentan en la
+Tabla~\ref{tab:criterios_lenguaje}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Criterios de evaluación del lenguaje
+    de control.}
+    \label{tab:criterios_lenguaje}
+
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+
+        \toprule
+
+        \textbf{Etapa} &
+        \textbf{Criterio de evaluación} \\
+
+        \midrule
+
+        Léxica &
+        Reconocimiento de los componentes válidos
+        y detección de caracteres no permitidos. \\
+
+        Sintáctica &
+        Verificación de la estructura de las
+        instrucciones según la gramática. \\
+
+        Semántica &
+        Comprobación de las restricciones
+        establecidas para el lenguaje. \\
+
+        Interpretación &
+        Procesamiento de las instrucciones
+        correspondientes a programas válidos. \\
+
+        Control físico &
+        Respuesta de Arduino ante las
+        solicitudes recibidas. \\
+
+        \bottomrule
+
+    \end{tabularx}
+\end{table}
+
+La evaluación considera tanto la aceptación
+de programas válidos como el rechazo de
+programas incorrectos.
+
+Los programas presentados constituyen
+casos representativos y no una evaluación
+exhaustiva de todas las combinaciones
+admitidas por la gramática.
+
+Las evidencias de los análisis y del
+procesamiento de las instrucciones se
+presentan en el Anexo~\ref{anexo:lenguaje}.
+
+
+\subsubsection{Pruebas en las áreas verdes de la UNT}
+
+Con la finalidad de evaluar el funcionamiento
+del prototipo fuera de las condiciones de
+montaje inicial, se realizaron pruebas en
+las áreas verdes del Patio de Banderas de
+la Facultad de Ciencias Físicas y Matemáticas
+de la Universidad Nacional de Trujillo.
+
+Estas pruebas permitieron observar la
+respuesta del sistema ante las condiciones
+del suelo y la distribución del agua en
+una zona real de experimentación.
+
+El prototipo se instaló en una porción
+reducida del área verde, de acuerdo con
+el alcance establecido para el proyecto.
+
+Durante el riego realizado en la UNT se
+utilizaron aproximadamente 0,650 litros
+de agua.
+
+Esta cantidad corresponde a una estimación
+del volumen utilizado y no a una medición
+obtenida mediante un sensor de caudal.
+
+
+\paragraph{Procedimiento experimental}
+
+El procedimiento comprendió las siguientes
+actividades:
+
+\begin{enumerate}
+
+    \item Trasladar el prototipo a la zona
+    seleccionada para la experimentación.
+
+    \item Instalar el sensor de humedad
+    en el suelo.
+
+    \item Colocar la minibomba y el sensor
+    de nivel de agua dentro del depósito.
+
+    \item Orientar la manguera hacia la
+    zona seleccionada para el riego.
+
+    \item Establecer la comunicación entre
+    Arduino y la aplicación Java.
+
+    \item Observar el comportamiento del
+    controlador durante el funcionamiento
+    del prototipo.
+
+    \item Registrar las condiciones de
+    humedad, las lecturas del sensor de
+    agua y los estados del controlador.
+
+    \item Obtener evidencias fotográficas
+    del montaje y capturas de las
+    mediciones presentadas en la aplicación.
+
+\end{enumerate}
+
+Durante la experimentación se observaron
+diferentes condiciones de humedad y
+disponibilidad de agua.
+
+La Tabla~\ref{tab:condiciones_campo}
+presenta las situaciones consideradas
+para el análisis de las pruebas de campo.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Condiciones observadas durante
+    las pruebas en la UNT.}
+    \label{tab:condiciones_campo}
+
+    \begin{tabularx}{\columnwidth}
+    {@{}c>{\raggedright\arraybackslash}Xc@{}}
+
+        \toprule
+
+        \textbf{Caso} &
+        \textbf{Condición observada} &
+        \textbf{Evidencia} \\
+
+        \midrule
+
+        C1 &
+        Humedad baja y disponibilidad de agua,
+        con la minibomba activada. &
+        Fig.~\ref{fig:evidencia_campo_c1} \\
+
+        C2 &
+        Humedad elevada y controlador
+        en estado de espera. &
+        Fig.~\ref{fig:evidencia_campo_c2} \\
+
+        C3 &
+        Humedad baja y falta de agua
+        en el depósito. &
+        Fig.~\ref{fig:evidencia_campo_c3} \\
+                \bottomrule
+
+    \end{tabularx}
+\end{table}
+
+Las mediciones correspondientes a estas
+condiciones se presentan en la sección
+de resultados y discusión.
+
+
+\paragraph{Consideraciones de la experimentación}
+
+La lectura del sensor de humedad representa
+las condiciones del suelo en el punto donde
+se encuentra instalada la sonda.
+
+Por tanto, la medición no representa
+necesariamente la humedad de toda la
+superficie alcanzada por el agua.
+
+La distribución del agua, la ubicación
+del sensor y las características del
+suelo pueden influir en la respuesta
+observada durante el riego.
+
+Estas consideraciones se tuvieron en
+cuenta al interpretar los resultados
+obtenidos en las pruebas de campo.
+
+Las evidencias fotográficas del prototipo
+durante las pruebas de campo se presentan
+en el Anexo~\ref{anexo:campo}.
+
+
+\subsubsection{Comparación entre el riego manual
+y el automatizado}
+
+Se realizó una comparación exploratoria
+entre el riego manual y el riego
+automatizado, con la finalidad de observar
+las diferencias en el tiempo de aplicación
+del agua, la humedad registrada y la
+forma de controlar el suministro.
+
+La comparación se efectuó utilizando
+el sensor de humedad del prototipo
+como instrumento de observación de
+las variaciones producidas durante
+ambos procedimientos.
+
+
+\paragraph{Riego manual}
+
+El procedimiento consistió en aplicar
+agua directamente sobre la zona donde
+se encontraba ubicado el sensor
+de humedad.
+
+La cantidad suministrada y la duración
+de la aplicación dependieron de la
+intervención de la persona encargada
+de realizar el riego.
+
+Se observaron las siguientes variables:
+
+\begin{itemize}
+
+    \item Humedad inicial registrada
+    por el sensor.
+
+    \item Tiempo aproximado de aplicación
+    del agua.
+
+    \item Cantidad aproximada de agua
+    utilizada.
+
+    \item Humedad registrada después
+    de la aplicación.
+
+\end{itemize}
+
+
+\paragraph{Riego automatizado}
+
+En este procedimiento se utilizó
+el prototipo electrónico para
+suministrar agua mediante la
+minibomba y la manguera.
+
+La activación y desactivación
+de la minibomba se determinaron
+mediante las condiciones evaluadas
+por el controlador.
+
+Se consideraron las mismas variables
+de observación utilizadas en el
+riego manual.
+
+Adicionalmente, se tuvo en cuenta
+el tiempo necesario para que el
+agua recorriera la manguera y
+alcanzara la zona de aplicación.
+
+
+\paragraph{Variables de comparación}
+
+La Tabla~\ref{tab:variables_comparacion}
+presenta las variables consideradas
+para comparar ambos procedimientos.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Variables de comparación entre
+    el riego manual y el automatizado.}
+    \label{tab:variables_comparacion}
+
+    \begin{tabularx}{\columnwidth}
+    {@{}l>{\raggedright\arraybackslash}X@{}}
+
+        \toprule
+
+        \textbf{Variable} &
+        \textbf{Descripción} \\
+
+        \midrule
+
+        Humedad inicial &
+        Lectura registrada antes de
+        aplicar el agua. \\
+
+        Humedad final &
+        Lectura registrada después
+        de la aplicación del agua. \\
+
+        Tiempo &
+        Duración aproximada del
+        procedimiento de riego. \\
+
+        Cantidad de agua &
+        Volumen aproximado utilizado
+        durante el procedimiento. \\
+
+        Control del riego &
+        Criterio utilizado para
+        determinar el suministro
+        y su finalización. \\
+
+        \bottomrule
+
+    \end{tabularx}
+\end{table}
+
+La variación de humedad registrada
+puede expresarse mediante:
+
+\begin{equation}
+    \Delta H = H_f-H_i.
+    \label{eq:variacion_humedad}
+\end{equation}
+
+Donde $H_i$ corresponde a la humedad
+inicial y $H_f$ a la humedad final.
+
+Debido a que ambas lecturas se expresan
+como índices porcentuales, la diferencia
+se expresa en puntos porcentuales.
+
+
+\paragraph{Limitaciones de la comparación}
+
+La comparación se realizó considerando
+condiciones iniciales de humedad
+similares según las lecturas del sensor.
+
+Sin embargo, no se contó con instrumentos
+para determinar con precisión el volumen
+de agua suministrado en cada procedimiento.
+
+La cantidad de agua se estimó mediante
+la observación del recipiente utilizado.
+
+Asimismo, los procedimientos presentaron
+diferencias en la forma de aplicación
+del agua y en su distribución sobre
+el suelo.
+
+No se realizaron suficientes repeticiones
+experimentales para establecer una
+comparación estadística entre ambos
+métodos.
+
+Por estas razones, la comparación
+tiene carácter exploratorio y permite
+identificar diferencias de funcionamiento,
+pero no determinar de manera concluyente
+un porcentaje de ahorro de agua.
+
+Los resultados obtenidos se presentan
+en la Tabla~\ref{tab:resultados_comparacion}.
+
+
+\subsubsection{Conservación de las evidencias}
+
+Para documentar las pruebas realizadas,
+se conservaron los registros disponibles
+generados mediante la aplicación Java
+y las evidencias fotográficas obtenidas
+durante la experimentación.
+
+La documentación comprende:
+
+\begin{itemize}
+
+    \item Capturas de las mediciones
+    presentadas en el monitor Arduino.
+
+    \item Archivos CSV correspondientes
+    a los ensayos registrados.
+
+    \item Gráficos de humedad, lecturas
+    del sensor de agua y tiempos de riego.
+
+    \item Resultados de los análisis
+    léxico, sintáctico y semántico.
+
+    \item Mensajes de procesamiento
+    de las solicitudes de riego.
+
+    \item Fotografías del montaje y
+    de las pruebas físicas realizadas.
+
+\end{itemize}
+
+Para evitar la duplicación innecesaria
+de imágenes, las capturas utilizadas
+para describir la interfaz de usuario
+se mantienen en la etapa de diseño,
+mientras que las evidencias experimentales
+se organizan en los anexos.
+
+En el caso del funcionamiento automático,
+se seleccionaron tres evidencias
+representativas, correspondientes a
+los tres estados del controlador.
+
+Las pruebas del lenguaje y las realizadas
+en las áreas verdes de la UNT se
+documentaron de manera independiente.
+
+Las referencias incorporadas en el
+informe permiten relacionar cada prueba
+con su evidencia correspondiente,
+facilitando la consulta y verificación
+de los resultados experimentales.
+
+\section{Análisis de resultados}
+
+En esta sección se presentan los resultados obtenidos
+durante las pruebas del funcionamiento automático,
+la evaluación del lenguaje de control, la experimentación
+en las áreas verdes de la Universidad Nacional de Trujillo
+y la comparación entre el riego manual y el automatizado.
+
+El análisis considera las mediciones registradas por
+la aplicación Java, los resultados de los analizadores
+del lenguaje y las observaciones realizadas durante
+el funcionamiento del prototipo.
+
+Los resultados corresponden a las configuraciones
+utilizadas durante los respectivos ensayos, por lo que
+se conservaron los valores originales de las mediciones.
+
+\subsection{Resultados obtenidos}
+
+\subsubsection{Resultados del funcionamiento automático}
+
+Las pruebas del funcionamiento automático permitieron
+observar el comportamiento del controlador ante
+diferentes condiciones de humedad del suelo y
+disponibilidad de agua.
+
+Se seleccionaron tres registros representativos,
+correspondientes a los estados definidos en la
+máquina de Moore.
+
+Para analizar las mediciones obtenidas durante cada
+intervalo de observación, se calculó la media
+aritmética de la humedad registrada mediante:
+
+\begin{equation}
+    \overline{H} =
+    \frac{1}{n}\sum_{i=1}^{n}H_i,
+    \label{eq:humedad_media_resultados}
+\end{equation}
+
+donde $n$ representa la cantidad de mediciones
+registradas y $H_i$ corresponde al valor de
+humedad de la medición $i$.
+
+De manera equivalente, se calculó la media de
+las lecturas analógicas del sensor de nivel de
+agua mediante:
+
+\begin{equation}
+    \overline{A} =
+    \frac{1}{n}\sum_{i=1}^{n}A_i,
+    \label{eq:agua_media_resultados}
+\end{equation}
+
+donde $A_i$ representa la lectura analógica
+del sensor de nivel de agua.
+
+Los resultados de los tres casos seleccionados
+se presentan en la Tabla~\ref{tab:resultados_automatico}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resultados del funcionamiento automático.}
+    \label{tab:resultados_automatico}
+    \footnotesize
+
+    \begin{tabular}{crrrl}
+        \toprule
+
+        \textbf{Caso} &
+        $\boldsymbol{n}$ &
+        $\overline{H}$ (\%) &
+        $\overline{A}$ &
+        \textbf{Estado} \\
+
+        \midrule
+
+        P1 & 27 & 9,85 & 644,67 & RIEGO \\
+        P2 & 32 & 49,41 & 654,56 & ESPERA \\
+        P3 & 21 & 7,57  & 461,38 & TANQUE\_VACIO \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los tres registros seleccionados comprenden un
+total de 80 mediciones, correspondientes a
+diferentes intervalos de observación.
+
+\paragraph{Resultado de la prueba P1}
+
+Durante la primera prueba se registraron 27
+mediciones, obteniéndose una humedad media
+de 9,85\% y una lectura media del sensor
+de nivel de agua de 644,67 unidades ADC.
+
+La humedad registrada fue inferior al umbral
+bajo establecido, mientras que el controlador
+reconoció disponibilidad de agua.
+
+En consecuencia, la minibomba permaneció
+activada y el sistema presentó el estado
+\texttt{RIEGO} durante el intervalo registrado.
+
+El comportamiento observado corresponde a
+la salida asociada con el estado $q_1$
+de la máquina de Moore:
+
+\begin{equation}
+    \lambda(q_1)=1.
+\end{equation}
+
+Este resultado permite observar la activación
+de la minibomba cuando se cumplen las
+condiciones de humedad baja y disponibilidad
+de agua establecidas en el controlador.
+
+La evidencia correspondiente se presenta en
+la Fig.~\ref{fig:evidencia_automatico_riego}.
+
+\paragraph{Resultado de la prueba P2}
+
+Durante la segunda prueba se obtuvo una
+humedad media de 49,41\% y una lectura media
+del sensor de nivel de agua de 654,56
+unidades ADC.
+
+La humedad registrada fue suficiente según
+los umbrales utilizados durante el ensayo.
+
+El controlador presentó el estado
+\texttt{ESPERA}, manteniendo desactivada
+la minibomba a pesar de existir disponibilidad
+de agua.
+
+Este comportamiento corresponde a la salida
+asociada con el estado $q_0$:
+
+\begin{equation}
+    \lambda(q_0)=0.
+\end{equation}
+
+El resultado evidencia que la disponibilidad
+de agua no constituye por sí sola una condición
+suficiente para iniciar el riego.
+
+La evidencia correspondiente se presenta en
+la Fig.~\ref{fig:evidencia_automatico_espera}.
+
+\paragraph{Resultado de la prueba P3}
+
+Durante la tercera prueba se obtuvo una
+humedad media de 7,57\% y una lectura media
+del sensor de nivel de agua de 461,38
+unidades ADC.
+
+Aunque la humedad registrada fue inferior
+al umbral bajo, el controlador identificó
+una condición de falta de agua.
+
+Como resultado, la minibomba permaneció
+desactivada y el sistema presentó el estado
+\texttt{TANQUE\_VACIO}.
+
+Este comportamiento corresponde a la salida
+asociada con el estado $q_2$:
+
+\begin{equation}
+    \lambda(q_2)=0.
+\end{equation}
+
+El resultado permite observar la prioridad
+de la condición de disponibilidad de agua
+sobre la solicitud de riego generada por
+una lectura de humedad baja.
+
+La evidencia correspondiente se presenta en
+la Fig.~\ref{fig:evidencia_automatico_tanque}.
+
+\subsubsection{Resultados del lenguaje de control}
+
+La evaluación del lenguaje permitió
+analizar el reconocimiento de programas
+válidos, la detección de errores y el
+procesamiento de instrucciones relacionadas
+con el funcionamiento del prototipo.
+
+Los resultados se organizaron según las
+etapas de análisis y el comportamiento
+registrado durante las pruebas físicas.
+
+\paragraph{Resultados de los programas válidos}
+
+Los registros disponibles de los programas
+válidos muestran resultados satisfactorios
+en las etapas de análisis léxico, sintáctico
+y semántico.
+
+La Tabla~\ref{tab:resultados_programas_validos}
+presenta las funcionalidades evaluadas.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resultados del análisis de programas válidos.}
+    \label{tab:resultados_programas_validos}
+    \footnotesize
+
+    \begin{tabularx}{\columnwidth}
+    {@{}cXccc@{}}
+
+        \toprule
+
+        \textbf{Caso} &
+        \textbf{Instrucción} &
+        \textbf{AL} &
+        \textbf{AS} &
+        \textbf{AM} \\
+
+        \midrule
+
+        L1 & REGAR & C & C & C \\
+
+        L2 & SI--SINO & C & C & C \\
+
+        L3 & MODO SEQUIA & C & C & C \\
+
+        L4 & PROGRAMAR & C & C & C \\
+
+        \bottomrule
+
+    \end{tabularx}
+
+    \vspace{1mm}
+
+    \raggedright
+    \scriptsize
+    AL: análisis léxico;
+    AS: análisis sintáctico;
+    AM: análisis semántico;
+    C: correcto.
+
+\end{table}
+
+La aceptación de los programas indica que
+sus componentes pertenecen al lenguaje,
+que sus instrucciones cumplen con las
+producciones de la gramática y que
+satisfacen las restricciones semánticas
+establecidas.
+
+No obstante, la aceptación de un programa
+no implica necesariamente la activación
+de la minibomba, debido a que el controlador
+verifica adicionalmente las condiciones
+físicas del sistema.
+
+\paragraph{Resultados de la ejecución de instrucciones}
+
+Durante las pruebas del lenguaje se
+conservaron registros de las mediciones
+asociadas con diferentes solicitudes
+de riego.
+
+La Tabla~\ref{tab:resultados_ejecucion}
+presenta los resultados representativos
+de estos registros.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mediciones asociadas con las pruebas
+    del lenguaje.}
+    \label{tab:resultados_ejecucion}
+    \footnotesize
+
+    \begin{tabularx}{\columnwidth}
+    {@{}Xrrl@{}}
+
+        \toprule
+
+        \textbf{Caso} &
+        $\boldsymbol{n}$ &
+        $\overline{H}$ (\%) &
+        \textbf{Estado final} \\
+
+        \midrule
+
+        L1: REGAR &
+        19 & 24,53 & RIEGO \\
+
+        L2: ENTONCES &
+        35 & 26,94 & RIEGO \\
+
+        L2: SINO &
+        13 & 33,77 & ESPERA \\
+
+        L3: sequía &
+        110 & 28,78 & ESPERA \\
+
+        L4: PROGRAMAR &
+        401 & 26,95 & RIEGO \\
+
+        \bottomrule
+
+    \end{tabularx}
+\end{table}
+
+Los registros seleccionados comprenden
+578 mediciones.
+
+Para el modo sequía se consideró la
+repetición del ensayo, debido a que
+permitió observar un intervalo más
+amplio del funcionamiento de la
+minibomba.
+
+\noindent\textit{Resultado de la solicitud directa de riego.}\par
+
+En la prueba L1 se obtuvo una humedad
+media de 24,53\% durante un registro
+de 19 mediciones.
+
+El controlador presentó el estado
+\texttt{RIEGO}, comportamiento coherente
+con una solicitud de activación bajo
+condiciones de humedad inferiores
+al umbral bajo.
+
+La evidencia correspondiente se presenta
+en la Fig.~\ref{fig:evidencia_l1}.
+
+\noindent\textit{Resultado de las instrucciones condicionales.}\par
+
+Para la rama correspondiente a
+\texttt{ENTONCES}, se registraron
+35 mediciones con una humedad
+media de 26,94\%.
+
+Esta condición satisface la comparación
+establecida en el programa:
+
+\begin{equation}
+    H < 30.
+\end{equation}
+
+El estado final registrado fue
+\texttt{RIEGO}.
+
+Por otra parte, para la rama correspondiente
+a \texttt{SINO}, se registraron 13 mediciones
+con una humedad media de 33,77\%.
+
+La humedad registrada se mantuvo
+entre 33\% y 34\%, por lo que no
+satisfizo la condición anterior.
+
+Aunque la rama \texttt{SINO} contiene
+una solicitud de riego, el controlador
+mantiene como requisito de inicio
+que la humedad sea inferior al
+umbral bajo.
+
+Por ello, el estado registrado fue
+\texttt{ESPERA}.
+
+Este resultado permite diferenciar
+la evaluación de una condición dentro
+del lenguaje de las restricciones
+físicas aplicadas por Arduino.
+
+Las evidencias correspondientes se
+presentan en las
+Figs.~\ref{fig:evidencia_l2_si}
+y~\ref{fig:evidencia_l2_sino}.
+
+\noindent\textit{Resultado del modo sequía.}\par
+
+Durante la repetición de la prueba L3
+se registraron 110 mediciones en un
+intervalo aproximado de 21,91 segundos.
+
+La humedad media obtenida fue de 28,78\%,
+con valores comprendidos entre 28\%
+y 34\%.
+
+Las lecturas del sensor de nivel de
+agua se mantuvieron entre 629 y 717
+unidades ADC.
+
+Durante el registro se observó el
+cambio del estado \texttt{RIEGO}
+al estado \texttt{ESPERA}.
+
+El contador acumulado pasó de 3968
+a 15001 milisegundos.
+
+La diferencia entre ambos valores
+corresponde al tiempo de activación
+registrado dentro del intervalo
+de observación:
+
+\begin{equation}
+    \Delta t =
+    \frac{15001-3968}{1000}.
+\end{equation}
+
+Por tanto:
+
+\begin{equation}
+    \Delta t = 11,033\ \mathrm{s}.
+\end{equation}
+
+El registro comenzó cuando la
+minibomba ya se encontraba activada.
+
+El valor acumulado final fue:
+
+\begin{equation}
+    t_{\mathrm{acum}} =
+    \frac{15001}{1000}
+    =15,001\ \mathrm{s}.
+\end{equation}
+
+Este comportamiento es consistente
+con el límite de 15 segundos establecido
+para el modo sequía.
+
+La evidencia correspondiente se presenta
+en la Fig.~\ref{fig:evidencia_l3}.
+
+\noindent\textit{Resultado de la programación horaria.}\par
+
+Durante la prueba L4 se registraron
+401 mediciones con una humedad media
+de 26,95\%.
+
+En el intervalo registrado se observó
+una transición del estado
+\texttt{ESPERA} al estado
+\texttt{RIEGO}.
+
+Asimismo, se registró un incremento
+de aproximadamente 2,25 segundos
+en el tiempo acumulado de activación
+de la minibomba.
+
+El comportamiento observado es
+coherente con el procesamiento de
+una solicitud programada bajo
+condiciones de humedad inferiores
+al umbral bajo.
+
+La gestión de la solicitud horaria
+dependió del funcionamiento de la
+aplicación Java y de su comunicación
+con el controlador.
+
+La evidencia correspondiente se
+presenta en la Fig.~\ref{fig:evidencia_l4}.
+
+Los registros físicos y los archivos
+de análisis se consideraron de manera
+complementaria, debido a que no todos
+los mensajes históricos del controlador
+permiten establecer una asociación
+inequívoca con una ejecución específica.
+
+\paragraph{Resultados de los programas incorrectos}
+
+Las pruebas realizadas con programas
+incorrectos permitieron observar la
+detección de errores en las diferentes
+etapas de análisis.
+
+Los resultados se presentan en la
+Tabla~\ref{tab:resultados_errores}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resultados del análisis de programas
+    incorrectos.}
+    \label{tab:resultados_errores}
+    \footnotesize
+
+    \begin{tabularx}{\columnwidth}
+    {@{}cXccc@{}}
+
+        \toprule
+
+        \textbf{Caso} &
+        \textbf{Error introducido} &
+        \textbf{AL} &
+        \textbf{AS} &
+        \textbf{AM} \\
+
+        \midrule
+
+        L5 &
+        Carácter no permitido &
+        E & -- & -- \\
+
+        L6 &
+        Falta de punto y coma &
+        C & E & -- \\
+
+        L7 &
+        Umbrales incorrectos &
+        C & C & E \\
+
+        L8 &
+        Zona no declarada &
+        C & C & E \\
+
+        \bottomrule
+
+    \end{tabularx}
+
+    \vspace{1mm}
+
+    \raggedright
+    \scriptsize
+    AL: análisis léxico;
+    AS: análisis sintáctico;
+    AM: análisis semántico;
+    C: correcto;
+    E: error;
+    --: etapa no completada.
+
+\end{table}
+
+\noindent\textit{Detección del error léxico.}\par
+
+En la prueba L5 se introdujo el
+carácter \texttt{@}, el cual no
+pertenece a los componentes
+reconocidos por el lenguaje.
+
+El analizador identificó el error
+en la línea 3, columna 1.
+
+El mensaje correspondiente fue:
+
+\begin{lstlisting}[style=riego]
+Error lexico en linea 3, columna 1:
+caracter no permitido [@]
+\end{lstlisting}
+
+Este resultado permite comprobar
+la detección de caracteres que no
+forman parte de las especificaciones
+léxicas.
+
+La evidencia correspondiente se
+presenta en la Fig.~\ref{fig:evidencia_l5}.
+
+\noindent\textit{Detección del error sintáctico.}\par
+
+En la prueba L6 se omitió el punto
+y coma de la declaración de zona.
+
+El analizador léxico reconoció
+los componentes del programa,
+pero el analizador sintáctico
+detectó una estructura incorrecta
+al encontrar la palabra reservada
+\texttt{MODO}.
+
+El mensaje correspondiente fue:
+
+\begin{lstlisting}[style=riego]
+Error sintactico en linea 2, columna 1:
+se encontro [MODO].
+\end{lstlisting}
+
+El error se identificó en la
+instrucción siguiente, debido a
+que el analizador esperaba el
+delimitador de finalización de
+la declaración anterior.
+
+La evidencia correspondiente se
+presenta en la Fig.~\ref{fig:evidencia_l6}.
+
+\noindent\textit{Detección de umbrales incorrectos.}\par
+
+En la prueba L7 se utilizaron
+umbrales de 35\% y 30\%.
+
+Aunque la declaración fue
+reconocida durante los análisis
+léxico y sintáctico, los valores
+no cumplieron la restricción
+semántica:
+
+\begin{equation}
+    U_b < U_a.
+\end{equation}
+
+En particular:
+
+\begin{equation}
+    35 \not< 30.
+\end{equation}
+
+El mensaje correspondiente fue:
+
+\begin{lstlisting}[style=riego]
+Error semantico: Umbrales invalidos
+\end{lstlisting}
+
+La evidencia correspondiente se
+presenta en la Fig.~\ref{fig:evidencia_l7}.
+
+\noindent\textit{Detección de una zona no declarada.}\par
+
+En la prueba L8 se declaró la
+zona \texttt{jardin}, pero se
+solicitó el riego de la zona
+\texttt{parque}.
+
+La estructura de las instrucciones
+fue reconocida correctamente
+durante los análisis léxico
+y sintáctico.
+
+Sin embargo, el análisis semántico
+detectó que la zona utilizada
+en la solicitud no había sido
+declarada previamente.
+
+El mensaje correspondiente fue:
+
+\begin{lstlisting}[style=riego]
+Error semantico:
+Zona no declarada: parque
+\end{lstlisting}
+
+La evidencia correspondiente se
+presenta en la Fig.~\ref{fig:evidencia_l8}.
+
+\subsubsection{Resultados de las pruebas en las áreas
+verdes de la UNT}
+
+Las pruebas realizadas en el Patio
+de Banderas de la Facultad de
+Ciencias Físicas y Matemáticas
+permitieron observar el funcionamiento
+del prototipo en condiciones reales
+de aplicación.
+
+Durante el riego realizado en la
+Universidad Nacional de Trujillo
+se utilizaron aproximadamente
+0,650 litros de agua.
+
+Se seleccionaron tres observaciones
+representativas, correspondientes
+a diferentes condiciones de humedad
+y disponibilidad de agua.
+
+La Tabla~\ref{tab:resultados_campo}
+presenta las mediciones registradas
+en las capturas correspondientes.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mediciones obtenidas durante
+    las pruebas en la UNT.}
+    \label{tab:resultados_campo}
+    \footnotesize
+
+    \begin{tabular}{crrrl}
+
+        \toprule
+
+        \textbf{Caso} &
+        $H$ (\%) &
+        \textbf{ADC} &
+        $B$ &
+        \textbf{Estado} \\
+
+        \midrule
+
+        C1 & 0  & 639 & 1 & RIEGO \\
+
+        C2 & 88 & 448 & 0 & ESPERA \\
+
+        C3 & 0  & 310 & 0 & TANQUE\_VACIO \\
+
+        \bottomrule
+
+    \end{tabular}
+
+    \vspace{1mm}
+
+    \raggedright
+    \scriptsize
+    $B=1$: minibomba activada;
+    $B=0$: minibomba desactivada.
+
+\end{table}
+
+\paragraph{Caso C1: riego con humedad baja}
+
+En la primera observación se registró
+una humedad de 0\% y una lectura del
+sensor de nivel de agua de 639
+unidades ADC.
+
+El controlador presentó el estado
+\texttt{RIEGO}, manteniendo activada
+la minibomba.
+
+El comportamiento observado fue
+coherente con las condiciones
+de inicio del riego automático.
+
+La evidencia fotográfica correspondiente
+se presenta en la
+Fig.~\ref{fig:evidencia_campo_c1}.
+
+\paragraph{Caso C2: humedad elevada}
+
+En la segunda observación se registró
+una humedad de 88\% y una lectura
+del sensor de nivel de agua de
+448 unidades ADC.
+
+El controlador presentó el estado
+\texttt{ESPERA}, manteniendo
+desactivada la minibomba.
+
+La lectura de 448 unidades ADC
+se encontraba dentro de la banda
+de histéresis utilizada para
+determinar la disponibilidad
+de agua durante aquella configuración.
+
+Por ello, dicha lectura no permite
+determinar de manera independiente
+la condición del depósito sin
+considerar el estado anterior
+del controlador.
+
+La evidencia correspondiente se
+presenta en la
+Fig.~\ref{fig:evidencia_campo_c2}.
+
+\paragraph{Caso C3: humedad baja y falta de agua}
+
+En la tercera observación seleccionada se registró
+una humedad de 0\% y una lectura
+del sensor de nivel de agua de
+310 unidades ADC.
+
+Aunque la humedad fue inferior
+al umbral bajo, el controlador
+mantuvo desactivada la minibomba
+debido a la falta de agua.
+
+El estado registrado fue
+\texttt{TANQUE\_VACIO}.
+
+Esta condición permite observar
+la prioridad del bloqueo por
+falta de agua ante una condición
+que normalmente solicitaría
+el inicio del riego.
+
+La evidencia fotográfica correspondiente
+se presenta en la
+Fig.~\ref{fig:evidencia_campo_c3}.
+
+\paragraph{Análisis del tiempo acumulado de riego}
+
+Además de las mediciones de humedad
+y nivel de agua, se registraron
+los valores correspondientes al
+tiempo acumulado de activación
+de la minibomba.
+
+Los valores observados se presentan
+en la Tabla~\ref{tab:tiempos_campo}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tiempo acumulado registrado
+    durante las pruebas en la UNT.}
+    \label{tab:tiempos_campo}
+
+    \begin{tabular}{crr}
+
+        \toprule
+
+        \textbf{Caso} &
+        \textbf{Tiempo (ms)} &
+        \textbf{Tiempo (s)} \\
+
+        \midrule
+
+        C1 & 73776 & 73,776 \\
+
+        C2 & 89894 & 89,894 \\
+
+        C3 & 89894 & 89,894 \\
+
+        \bottomrule
+
+    \end{tabular}
+\end{table}
+
+Entre las observaciones C1 y C2,
+el incremento del tiempo acumulado
+fue:
+
+\begin{equation}
+    \Delta t =
+    \frac{89894-73776}{1000}.
+\end{equation}
+
+Por tanto:
+
+\begin{equation}
+    \Delta t=16,118\ \mathrm{s}.
+\end{equation}
+
+Este valor representa el incremento
+del tiempo acumulado entre ambas
+observaciones y no necesariamente
+la duración de un único ciclo
+de riego.
+
+Entre las observaciones C2 y C3,
+el contador acumulado permaneció
+constante.
+
+Este comportamiento es coherente
+con la ausencia de nuevos periodos
+de activación registrados entre
+dichas observaciones.
+
+El contador final de 89,894 segundos
+corresponde al tiempo acumulado
+desde el arranque del controlador.
+
+Por tanto, no debe interpretarse
+directamente como la duración total
+del ensayo de campo sin conocer
+el valor del contador al inicio
+de la experimentación.
+
+\subsubsection{Resultados de la comparación entre el riego manual y el automatizado}
+
+La comparación exploratoria permitió observar
+diferencias en la forma de aplicación del agua,
+la duración del procedimiento y la humedad
+registrada después del riego. Los resultados
+aproximados se presentan en la
+Tabla~\ref{tab:resultados_comparacion}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparación exploratoria entre
+    el riego manual y el automatizado.}
+    \label{tab:resultados_comparacion}
+
+    \begin{tabularx}{\columnwidth}
+    {@{}Xcc@{}}
+
+        \toprule
+
+        \textbf{Variable} &
+        \textbf{Manual} &
+        \textbf{Automatizado} \\
+
+        \midrule
+
+        Humedad inicial (\%) &
+        0 & 0 \\
+
+        Humedad final (\%) &
+        $\approx 100$ & 63 \\
+
+        Tiempo aproximado (s) &
+        2--3 & 7 \\
+
+        Cantidad aproximada
+        de agua &
+        Media taza & Media taza \\
+
+        \bottomrule
+
+    \end{tabularx}
+\end{table}
+
+Los valores presentados corresponden
+a observaciones aproximadas realizadas
+durante la comparación y no a
+mediciones volumétricas calibradas.
+
+\paragraph{Comparación de la humedad registrada}
+
+Utilizando la
+Ec.~\eqref{eq:variacion_humedad},
+la variación de humedad registrada
+durante el riego manual fue
+aproximadamente:
+
+\begin{equation}
+    \Delta H_m =
+    100-0
+    \approx 100\ \mathrm{pp}.
+\end{equation}
+
+Para el riego automatizado se
+obtuvo:
+
+\begin{equation}
+    \Delta H_a =
+    63-0
+    =63\ \mathrm{pp}.
+\end{equation}
+
+Donde $\mathrm{pp}$ representa
+puntos porcentuales.
+
+El riego manual produjo una
+lectura final superior a la
+registrada durante el riego
+automatizado.
+
+Sin embargo, esta diferencia
+no implica necesariamente
+una mejor distribución del
+agua en el suelo.
+
+Durante el procedimiento manual,
+el agua se aplicó directamente
+cerca del sensor, lo que pudo
+favorecer un incremento rápido
+de la lectura registrada.
+
+En el procedimiento automatizado,
+el agua fue conducida mediante
+una manguera y suministrada
+progresivamente hacia la zona
+de aplicación.
+
+Las diferencias observadas
+deben interpretarse considerando
+la ubicación del sensor y la
+forma de distribución del agua.
+
+\paragraph{Comparación del tiempo de riego}
+
+El riego manual presentó una
+duración aproximada de 2 a 3
+segundos, mientras que el riego
+automatizado presentó una
+duración aproximada de 7 segundos.
+
+El mayor tiempo observado en
+el procedimiento automatizado
+se relaciona con la forma de
+suministro mediante la minibomba
+y el recorrido del agua a
+través de la manguera.
+
+No obstante, una mayor duración
+del procedimiento no implica
+necesariamente un mayor consumo
+de agua.
+
+La cantidad suministrada depende
+también del caudal y de las
+condiciones de funcionamiento
+del sistema hidráulico.
+
+Debido a que el caudal efectivo
+de la minibomba no fue medido,
+no es posible determinar el
+volumen suministrado únicamente
+a partir del tiempo registrado.
+
+\paragraph{Comparación de la cantidad de agua}
+
+Durante ambos procedimientos
+se utilizó aproximadamente
+media taza de agua.
+
+Por tanto, no se identificó
+una diferencia volumétrica
+cuantificable entre los métodos
+de riego evaluados.
+
+Para determinar un porcentaje
+de ahorro de agua sería
+necesario conocer los volúmenes
+suministrados mediante ambos
+procedimientos.
+
+El porcentaje de ahorro podría
+calcularse mediante:
+
+\begin{equation}
+    P_{\mathrm{ahorro}} =
+    \frac{V_m-V_a}{V_m}
+    \times 100,
+    \label{eq:ahorro_agua}
+\end{equation}
+
+donde:
+
+\begin{itemize}
+
+    \item $V_m$ representa el
+    volumen de agua utilizado
+    durante el riego manual.
+
+    \item $V_a$ representa el
+    volumen de agua utilizado
+    durante el riego automatizado.
+
+\end{itemize}
+
+Sin embargo, debido a que los
+volúmenes utilizados fueron
+estimados visualmente, no se
+dispone de valores suficientemente
+precisos para aplicar esta
+expresión y obtener un porcentaje
+de ahorro experimental confiable.
+
+En consecuencia, los resultados
+no permiten afirmar que el
+prototipo consumió una cantidad
+de agua inferior a la utilizada
+durante el procedimiento manual.
+
+\subsection{Discusión}
+
+
+Los resultados obtenidos permiten
+relacionar el funcionamiento
+del prototipo con los objetivos
+establecidos para el proyecto.
+
+
+\subsubsection{Discusión del funcionamiento automático}
+
+Los tres casos seleccionados presentaron
+comportamientos coherentes con las salidas
+definidas para los estados de la máquina
+de Moore.
+
+La Tabla~\ref{tab:validacion_estados}
+presenta la correspondencia entre el
+comportamiento esperado y el observado.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Correspondencia entre los estados
+    esperados y observados.}
+    \label{tab:validacion_estados}
+    \footnotesize
+
+    \begin{tabularx}{\columnwidth}
+    {@{}cXXc@{}}
+
+        \toprule
+
+        \textbf{Caso} &
+        \textbf{Esperado} &
+        \textbf{Observado} &
+        \textbf{Coincide} \\
+
+        \midrule
+
+        P1 & RIEGO & RIEGO & Sí \\
+
+        P2 & ESPERA & ESPERA & Sí \\
+
+        P3 & TANQUE\_VACIO &
+        TANQUE\_VACIO & Sí \\
+
+        \bottomrule
+
+    \end{tabularx}
+\end{table}
+
+Los resultados permiten comprobar la
+correspondencia entre las condiciones
+evaluadas y los estados registrados
+por el controlador.
+
+Sin embargo, los intervalos seleccionados
+no contienen todas las transiciones
+definidas en el autómata.
+
+Por tanto, los resultados constituyen
+una validación experimental de casos
+representativos y no una comprobación
+exhaustiva de su comportamiento.
+
+Asimismo, estos registros no constituyen
+una validación experimental de los
+umbrales actualizados posteriormente
+a 30\% y 60\%.
+
+Las evidencias seleccionadas se presentan
+en el Anexo~\ref{anexo:automatico}.
+
+
+\subsubsection{Discusión de los resultados del lenguaje}
+
+Los resultados evidencian que las tres etapas
+de análisis permiten identificar diferentes tipos
+de errores antes de procesar las instrucciones
+del usuario.
+
+La ejecución de programas válidos permitió
+relacionar las instrucciones del lenguaje con
+las operaciones realizadas por el controlador.
+
+Sin embargo, las pruebas corresponden a casos
+representativos y no abarcan todas las
+combinaciones posibles de instrucciones.
+
+Las evidencias correspondientes se presentan
+en el Anexo~\ref{anexo:lenguaje}.
+
+
+\subsubsection{Discusión de las pruebas en la UNT}
+
+Las pruebas de campo permitieron comprobar
+el funcionamiento del prototipo en las
+condiciones evaluadas dentro del entorno
+universitario.
+
+La interpretación de las mediciones debe
+considerar la ubicación del sensor y la
+distribución del agua sobre el terreno,
+debido al carácter localizado de las lecturas.
+
+Las evidencias fotográficas del montaje
+se presentan en el Anexo~\ref{anexo:campo}.
+
+
+\subsubsection{Discusión de la comparación}
+
+La principal diferencia entre ambos procedimientos
+radica en el criterio utilizado para determinar
+el suministro de agua.
+
+Mientras que el riego manual depende de la
+apreciación de la persona encargada, el sistema
+automatizado utiliza las mediciones del sensor
+y los umbrales establecidos.
+
+Esto no implica que el sistema automatizado
+sea necesariamente más eficiente que un riego
+manual realizado de manera cuidadosa.
+
+Su eficiencia depende de la calibración de
+los sensores, la selección de los umbrales,
+la distribución del agua y las características
+del terreno.
+
+\subsubsection{Aplicación de la máquina de Moore}
+
+La representación formal del controlador permitió
+establecer un comportamiento esperado para cada
+estado y contrastarlo con los registros
+experimentales.
+
+La máquina de Moore constituye, por tanto,
+una herramienta para el diseño y la validación
+de la lógica de control del prototipo.erentes
+condiciones del suelo.
+
+\subsubsection{Aplicación de los lenguajes formales}
+
+La integración de los analizadores con el
+controlador electrónico permitió trasladar
+los conceptos estudiados en el curso de
+Lenguajes Formales y Autómatas a una
+aplicación práctica.
+
+El lenguaje desarrollado no se limita al
+reconocimiento de cadenas, sino que permite
+expresar solicitudes de control sobre
+un sistema físico.
+
+\subsubsection{Relación con los antecedentes}
+
+El proyecto comparte con los
+antecedentes revisados el
+empleo de sensores de humedad
+como fuente de información
+para la automatización del
+riego.
+
+En particular, los trabajos
+relacionados con sistemas
+inteligentes de riego permiten
+identificar la importancia de
+utilizar información del suelo
+para determinar las condiciones
+de suministro de agua.
+
+La propuesta desarrollada
+incorpora adicionalmente
+un lenguaje específico de
+control y una representación
+formal del controlador mediante
+una máquina de Moore.
+
+Esta integración responde al
+enfoque académico del proyecto,
+permitiendo aplicar los conceptos
+de lenguajes formales y autómatas
+en una problemática relacionada
+con las áreas verdes de la
+universidad.
+
+Sin embargo, las diferencias
+en las condiciones experimentales,
+los instrumentos utilizados
+y la escala de implementación
+no permiten establecer una
+comparación cuantitativa directa
+entre los resultados obtenidos
+y los resultados de los
+antecedentes revisados.
+
+\subsubsection{Limitaciones identificadas}
+
+La distribución inadecuada del agua respecto
+a la ubicación del sensor podría prolongar
+la activación de la minibomba hasta que el
+controlador detecte la falta de agua.
+
+Esta situación constituye una limitación
+identificada mediante el análisis del diseño
+y no mediante un ensayo experimental específico.
+
+Asimismo, el transporte del agua a través
+de la manguera y su absorción por el suelo
+podrían explicar que la humedad final supere
+el umbral de desactivación, aunque su influencia
+individual no fue determinada experimentalmente.
+
+Las limitaciones de la medición volumétrica
+restringen la evaluación cuantitativa de
+la eficiencia hídrica del prototipo.
+
+\subsubsection{Posibilidades de aplicación en la UNT}
+
+Para ampliar el sistema a las áreas verdes
+de la Universidad Nacional de Trujillo,
+se propone incorporar aspersores distribuidos
+por sectores, sensores de humedad ubicados
+estratégicamente y electroválvulas para el
+control independiente de cada zona.
+
+Estas ampliaciones requerirían evaluar
+la presión del sistema hidráulico, la cobertura
+de los aspersores y los requerimientos de
+alimentación de los actuadores.
+
+También sería conveniente incorporar
+caudalímetros y mecanismos adicionales
+de protección temporal.
+
+La aplicación del lenguaje a múltiples
+zonas físicas requeriría ampliar el
+controlador y el protocolo de comunicación.
+
+\section{Conclusiones}
+
+\begin{enumerate}
+
+    \item Se desarrolló un prototipo de riego
+    automatizado mediante Arduino, sensores de
+    humedad y nivel de agua, y un lenguaje de
+    control específico para la gestión del riego.
+    Su implementación permitió integrar los
+    conceptos de lenguajes formales y autómatas
+    con un sistema electrónico aplicado a las
+    áreas verdes de la Universidad Nacional
+    de Trujillo.
+
+    \item Se diseñó e implementó un controlador
+    basado en una máquina de Moore, constituida
+    por los estados de espera, riego y bloqueo
+    por falta de agua. Los casos experimentales
+    seleccionados presentaron comportamientos
+    coherentes con las salidas definidas para
+    dichos estados. Asimismo, la utilización
+    de umbrales diferenciados de humedad permitió
+    incorporar un mecanismo de histéresis
+    para el control de la minibomba.
+
+    \item Se desarrolló un lenguaje de control
+    mediante expresiones regulares, una gramática
+    libre de contexto y restricciones semánticas,
+    utilizando JFlex, Java CUP y Java. El lenguaje
+    permitió representar declaraciones de zonas,
+    modos de funcionamiento, solicitudes de riego,
+    instrucciones condicionales y programación
+    horaria, relacionando las instrucciones
+    reconocidas con las operaciones del
+    controlador electrónico.
+
+    \item Las pruebas realizadas permitieron
+    comprobar el funcionamiento del prototipo
+    en situaciones representativas, tanto
+    durante los ensayos iniciales como en
+    las áreas verdes de la universidad.
+    Asimismo, se comprobó la aceptación de
+    los programas válidos y la detección
+    de errores léxicos, sintácticos y semánticos
+    en los casos evaluados. La aplicación Java
+    facilitó la supervisión del controlador,
+    la visualización de las mediciones y la
+    conservación de los registros experimentales.
+
+    \item La comparación exploratoria entre
+    el riego manual y el automatizado permitió
+    identificar diferencias en la duración,
+    la humedad registrada y el criterio utilizado
+    para controlar el suministro de agua.
+    El riego manual alcanzó una lectura de
+    humedad cercana al 100\%, mientras que
+    el automatizado alcanzó el 63\%, utilizando
+    ambos una cantidad aproximada de media taza
+    de agua. Aunque estos resultados no permiten
+    determinar un porcentaje de ahorro, el
+    sistema automatizado proporciona un
+    mecanismo de control basado en mediciones,
+    reduciendo la dependencia de la apreciación
+    subjetiva de la persona encargada del riego.
+    Para su aplicación a mayor escala, será
+    necesario mejorar la distribución del agua,
+    incorporar múltiples sensores y disponer
+    de instrumentos que permitan cuantificar
+    el consumo efectivo.
+
+\end{enumerate}
+
+
+\printbibliography[title={Referencias}]
+
+\clearpage
+
+\appendices
+
+\section{Evidencias del funcionamiento automático}
+\label{anexo:automatico}
+
+\subsection{Estado de riego}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\columnwidth]
+    {evidencia_automatico_riego.png}
+    \caption{Funcionamiento automático con humedad
+    baja y disponibilidad de agua.}
+    \label{fig:evidencia_automatico_riego}
+\end{figure}
+
+\subsection{Estado de espera}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_automatico_espera.png}
+    \caption{Funcionamiento automático con humedad
+    suficiente y disponibilidad de agua.}
+    \label{fig:evidencia_automatico_espera}
+\end{figure}
+
+\subsection{Bloqueo por falta de agua}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_automatico_tanque.png}
+    \caption{Bloqueo de la minibomba por falta
+    de agua en el depósito.}
+    \label{fig:evidencia_automatico_tanque}
+\end{figure}
+
+\section{Evidencias fotográficas en la UNT}
+\label{anexo:campo}
+
+\subsection{Estado de riego}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {campo_riego.png}
+    \caption{Prototipo del sistema de riego
+    automatizado instalado en el terreno
+    durante la prueba de riego.}
+    \label{fig:evidencia_campo_c1}
+\end{figure}
+
+\subsection{Estado de espera}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=\columnwidth,
+        trim=1cm 11cm 1cm 16cm,
+        clip
+    ]{campo_espera.png}
+    \caption{Prototipo en estado de espera
+    después de alcanzar una humedad suficiente
+    en el suelo.}
+    \label{fig:evidencia_campo_c2}
+\end{figure}
+
+
+\subsection{Bloqueo por falta de agua}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=\columnwidth,
+        trim=1cm 11cm 1cm 16cm,
+        clip
+    ]{campo_tanque.png}
+    \caption{Prototipo con la minibomba
+    desactivada por falta de agua en el
+    depósito.}
+    \label{fig:evidencia_campo_c3}
+\end{figure}
+
+
+\section{Evidencias de las pruebas del lenguaje de control}
+\label{anexo:lenguaje}
+
+\subsection{Solicitud directa de riego (L1)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l1.png}
+    \caption{Registro del funcionamiento de la
+    minibomba mediante la instrucción REGAR.}
+    \label{fig:evidencia_l1}
+\end{figure}
+
+
+\subsection{Instrucciones condicionales (L2)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l2_si.png}
+    \caption{Registro correspondiente a la rama
+    ENTONCES con humedad inferior al umbral bajo.}
+    \label{fig:evidencia_l2_si}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l2_sino.png}
+    \caption{Registro correspondiente a la rama
+    SINO con bloqueo de la solicitud de riego
+    por las condiciones de humedad.}
+    \label{fig:evidencia_l2_sino}
+\end{figure}
+
+\subsection{Modo sequía (L3)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l3.png}
+    \caption{Registro del funcionamiento del
+    controlador durante la prueba del modo sequía.}
+    \label{fig:evidencia_l3}
+\end{figure}
+
+
+\subsection{Programación horaria (L4)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l4.png}
+    \caption{Registro del funcionamiento de la
+    minibomba durante la prueba de programación
+    horaria.}
+    \label{fig:evidencia_l4}
+\end{figure}
+
+
+\subsection{Detección de errores léxicos (L5)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l5.png}
+    \caption{Detección de un carácter no permitido
+    durante el análisis léxico.}
+    \label{fig:evidencia_l5}
+\end{figure}
+
+
+\subsection{Detección de errores sintácticos (L6)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l6.png}
+    \caption{Detección de la ausencia del punto
+    y coma durante el análisis sintáctico.}
+    \label{fig:evidencia_l6}
+\end{figure}
+
+\subsection{Detección de errores semánticos (L7)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l7.png}
+    \caption{Prueba L7: detección de valores
+    incorrectos en los umbrales de humedad.}
+    \label{fig:evidencia_l7}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {evidencia_l8.png}
+    \caption{Prueba L8: detección de una solicitud
+    de riego asociada con una zona no declarada.}
+    \label{fig:evidencia_l8}
+\end{figure}
+
+
+\end{document}
